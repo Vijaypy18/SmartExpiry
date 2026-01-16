@@ -14,7 +14,7 @@ class User:
             'phone': phone,
             'password': password_hash,
             'role': role,
-            'restaurant_ids': [],
+            'store_ids': [],
             'favourites': [],
             'notifications': [],
             'loyalty_points': 0,

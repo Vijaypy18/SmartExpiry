@@ -1,6 +1,7 @@
 from flask import Blueprint, current_app, make_response, request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.models.User import User
+from bson import ObjectId
 from flask_jwt_extended import (
     create_access_token, 
     create_refresh_token, 
@@ -77,13 +78,13 @@ def refresh():
 def me():
     try:
         identity = get_jwt_identity()
-        user = User.find_by_id(identity)
+        user = User.find_by_id(ObjectId(identity))
         if not user:
             return jsonify({"msg": "User not found"}), 404
         # remove sensitive fields
         user.pop('password', None)
         user['_id'] = str(user['_id'])
-        return jsonify(user), 200
+        return jsonify({'message': 'User is logged in'}), 200
     except Exception as e:
         return jsonify({'error': f"Internal Server Error : {str(e)}"}), 500
     

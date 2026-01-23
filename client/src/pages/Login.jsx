@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { login } from '../services/auth';
+import { login } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login({ onSuccess, onRegisterClick }) {

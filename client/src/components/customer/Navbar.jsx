@@ -1,7 +1,7 @@
 import { UtensilsCrossed } from 'lucide-react';
 import { LogIn, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { logout } from '../../services/auth.js';
+import { logout } from '../../services/api.js';
 
 export default function Navbar ({ onLoginClick, cartCount, onCartClick, onPartnerClick }) {
   const { user, setUser } = useAuth();

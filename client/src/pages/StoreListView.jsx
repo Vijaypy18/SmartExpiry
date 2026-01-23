@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { StoreCard } from '../components/customer/StoreCard.jsx';
+import { getStores } from '../services/api.js';
 
 const StoreListView = ({ selectedType, onStoreSelect }) => {
   const [filteredStores, setFilteredStores] = useState([]);
@@ -7,10 +8,9 @@ const StoreListView = ({ selectedType, onStoreSelect }) => {
 
   useEffect(() => {
     setLoading(true);
-    fetch('http://localhost:5000/api/store/')
-      .then(response => response.json())
-      .then(data => {
-        const filtered = data['stores'].filter(store => store.category === selectedType);
+    getStores()
+      .then(response => {
+        const filtered = response.data['stores'].filter(store => store.category === selectedType);
         setFilteredStores(filtered);
       })
       .catch(error => {

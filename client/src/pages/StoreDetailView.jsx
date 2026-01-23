@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { MapPin } from 'lucide-react';
 
 import { ProductCard } from '../components/customer/ProductCard.jsx';
+import { getStoreItems } from '../services/api.js';
 
 const StoreDetailView = ({ store, onBack }) => {
   const [products, setProducts] = useState([]);
@@ -9,9 +10,8 @@ const StoreDetailView = ({ store, onBack }) => {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`http://localhost:5000/api/item/store/${store._id}`)
-      .then(response => response.json())
-      .then(data => setProducts(data['items']))
+    getStoreItems(store._id)
+      .then(response => setProducts(response.data['items'] || []))
       .catch(error => {
         console.error('Error fetching products:', error);
         setProducts([]);

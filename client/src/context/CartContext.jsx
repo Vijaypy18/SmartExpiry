@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { getStoreCarts, addToCart as apiAddToCart, updateCartItemQuantity, removeFromCart } from '../services/api';
+import { getStoreCarts, addToCart as apiAddToCart, updateCartItemQuantity, removeFromCart, getAllCartsForUser } from '../services/api';
 import { useAuth } from './AuthContext';
 
 const CartContext = createContext(null);
@@ -10,6 +10,22 @@ export const CartProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  useEffect(() => {
+    console.log('CartContext useEffect triggered');
+    if (user) {
+      console.log('Fetching all carts for user:', user._id);
+      getAllCartsForUser(user._id).then((data) => {
+        console.log('User detected, loading carts:', user._id);
+        data = data?.data || [];
+        for (const cart of data) {
+          setCarts(prev => ({
+            ...prev,
+            [cart.store_id]: cart
+          }));
+        }
+      })
+    }
+  }, [user])
   // Load cart for a specific store
   const loadStoreCart = async (storeId) => {
     if (!user) return;

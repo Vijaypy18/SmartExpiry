@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 export const ProductCard = ({ product, storeId, onLoginClick, onAddSuccess }) => {
   const { user } = useAuth();
-  const { addToCart, updateQuantity, removeItem, loading, error } = useCart();
+  const { addToCart, updateQuantity, removeItem } = useCart();
   const [localQuantity, setLocalQuantity] = useState(0);
   const [loadingState, setLoadingState] = useState(false);
   const [itemError, setItemError] = useState(null);
@@ -92,7 +92,7 @@ export const ProductCard = ({ product, storeId, onLoginClick, onAddSuccess }) =>
           {localQuantity === 0 ? (
             <button
               onClick={handleAddToCart}
-              disabled={loadingState || loading || product.stock_quantity === 0}
+              disabled={loadingState || product.stock_quantity === 0}
               className="px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
             >
               {product.stock_quantity === 0 ? 'Out of Stock' : 'Add to Cart'}
@@ -101,7 +101,7 @@ export const ProductCard = ({ product, storeId, onLoginClick, onAddSuccess }) =>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleDecreaseQuantity}
-                disabled={loadingState || loading}
+                disabled={loadingState}
                 className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
               >
                 <Minus className="w-4 h-4" />
@@ -113,7 +113,6 @@ export const ProductCard = ({ product, storeId, onLoginClick, onAddSuccess }) =>
                 onClick={handleIncreaseQuantity}
                 disabled={
                   loadingState || 
-                  loading || 
                   localQuantity >= product.stock_quantity
                 }
                 className={`p-2 rounded-lg transition ${

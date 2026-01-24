@@ -4,9 +4,10 @@ import { MapPin } from 'lucide-react';
 import { ProductCard } from '../components/customer/ProductCard.jsx';
 import { getStoreItems } from '../services/api.js';
 
-const StoreDetailView = ({ store, onBack }) => {
+const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -19,6 +20,12 @@ const StoreDetailView = ({ store, onBack }) => {
       .finally(() => setLoading(false));
   }, [store._id]);
 
+  const handleAddSuccess = () => {
+    setSuccessMessage('Item added to cart! 🎉');
+    onAddToCartSuccess?.();
+    setTimeout(() => setSuccessMessage(''), 3000);
+  };
+
   return (
     <div>
       <button
@@ -28,6 +35,12 @@ const StoreDetailView = ({ store, onBack }) => {
         ← Back to Stores
       </button>
       
+      {successMessage && (
+        <div className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+          {successMessage}
+        </div>
+      )}
+      
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center text-4xl">
@@ -35,12 +48,9 @@ const StoreDetailView = ({ store, onBack }) => {
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-800">{store.name}</h2>
-            <div className="flex items-center gap-4 mt-1">
-              <div className="flex items-start gap-1 text-gray-600 text-sm">
-                <MapPin className="w-4 h-4 mt-0.5" />
-                <span>{store.address}</span>
-              </div>
-              {/* <StarRating rating={store.rating} /> */}
+            <div className="flex items-start gap-1 text-gray-600 text-sm mt-1">
+              <MapPin className="w-4 h-4 mt-0.5" />
+              <span>{store.address}</span>
             </div>
           </div>
         </div>
@@ -48,16 +58,19 @@ const StoreDetailView = ({ store, onBack }) => {
       
       {loading ? (
         <div className="text-center py-8">Loading products...</div>
+      ) : products.length === 0 ? (
+        <div className="text-center py-8 bg-white rounded-lg shadow-md">
+          <p className="text-gray-500">No products available from this store</p>
+        </div>
       ) : (
         <div className="space-y-4">
           {products.map(product => (
             <ProductCard
               key={product._id}
               product={product}
-              quantity={product.stock_quantity || 0}
-              // onAdd={() => onUpdateCart(product.id, 1)}
-              // onIncrease={() => onUpdateCart(product.id, (cart[product.id] || 0) + 1)}
-              // onDecrease={() => onUpdateCart(product.id, Math.max(0, (cart[product.id] || 0) - 1))}
+              storeId={store._id}
+              onLoginClick={onLoginClick}
+              onAddSuccess={handleAddSuccess}
             />
           ))}
         </div>

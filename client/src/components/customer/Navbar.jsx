@@ -2,13 +2,25 @@ import { UtensilsCrossed } from 'lucide-react';
 import { LogIn, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { logout } from '../../services/api.js';
+import { CartIcon } from '../cart/CartIcon.jsx';
+import { CartDropdown } from '../cart/CartDropdown.jsx';
+import { useState } from 'react';
 
-export default function Navbar ({ onLoginClick, cartCount, onCartClick, onPartnerClick }) {
+export default function Navbar ({ onLoginClick, onCartClick, onViewAllCarts, storeName = {} }) {
   const { user, setUser } = useAuth();
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
     setUser(null);
+  };
+
+  const handleSelectCart = (storeId) => {
+    if (storeId === null) {
+      onViewAllCarts?.(); // View all carts
+    } else {
+      onCartClick?.(storeId); // View specific cart
+    }
   };
   
   return (
@@ -19,7 +31,22 @@ export default function Navbar ({ onLoginClick, cartCount, onCartClick, onPartne
             <UtensilsCrossed className="w-8 h-8" />
             <span className="text-2xl font-bold">FoodSaver</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 relative">
+            {user && (
+              <div className="relative">
+                <CartIcon 
+                  onClick={() => setIsCartOpen(!isCartOpen)}
+                  onLoginClick={onLoginClick}
+                />
+                <CartDropdown 
+                  isOpen={isCartOpen}
+                  onClose={() => setIsCartOpen(false)}
+                  onSelectCart={handleSelectCart}
+                  storeName={storeName}
+                />
+              </div>
+            )}
+            
             {!user ? (
               <button
                 onClick={onLoginClick}
@@ -31,7 +58,7 @@ export default function Navbar ({ onLoginClick, cartCount, onCartClick, onPartne
             ) : (
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 text-red-600 hover:text-red-700"
+                className="flex items-center gap-2 text-red-100 hover:text-red-200 px-3 py-2"
               >
                 <LogOut className="w-4 h-4" />
                 Logout
@@ -42,5 +69,4 @@ export default function Navbar ({ onLoginClick, cartCount, onCartClick, onPartne
       </div>
     </nav>
   );
-
 }

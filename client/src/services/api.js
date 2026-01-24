@@ -30,3 +30,19 @@ export const getStores = () =>
 
 export const getStoreItems = (storeId) =>
   apiservice.get(`/item/store/${storeId}`);
+
+// Cart APIs
+export const getStoreCarts = (storeId) =>
+  apiservice.get(`/cart/${storeId}`);
+
+export const addToCart = (storeId, data) =>
+  apiservice.post(`/cart/${storeId}/items`, data);
+
+export const updateCartItemQuantity = (storeId, itemId, data) =>
+  apiservice.put(`/cart/${storeId}/items/${itemId}`, data);
+
+export const removeFromCart = (storeId, itemId) =>
+  apiservice.delete(`/cart/${storeId}/items/${itemId}`);
+
+export const getCartSummary = (storeId) =>
+  apiservice.get(`/cart/${storeId}/summary`);

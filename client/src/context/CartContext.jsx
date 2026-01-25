@@ -13,7 +13,7 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
 
     if (user) {
-      getAllCartsForUser(user._id).then((data) => {
+      getAllCartsForUser(user._id || user.user?._id).then((data) => {
         data = data?.data || [];
         for (const cart of data) {
           setCarts(prev => ({

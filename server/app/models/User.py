@@ -6,13 +6,14 @@ class User:
     user_collection = get_db().get_collection('users')
 
     @staticmethod
-    def create_user(name, email, phone, password_hash, role='customer'):
+    def create_user(name, email, phone, password_hash,address="", role='customer'):
         """Create a new user in the database."""
         user_data = {
             'name': name,
             'email': email,
             'phone': phone,
             'password': password_hash,
+            'address': address,
             'role': role,
             'store_ids': [],
             'favourites': [],

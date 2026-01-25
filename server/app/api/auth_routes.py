@@ -53,8 +53,11 @@ def login():
 
         access_token, refresh_token = jwt_tokens_generation(user['_id'])
 
+        user.pop('password', None)
+        user['_id'] = str(user['_id'])
+
         response = make_response(jsonify({
-            '_id': str(user['_id']),
+            'user': user,
             'message': 'Login successful'}), 200)
         set_access_cookies(response, access_token)
         set_refresh_cookies(response, refresh_token)

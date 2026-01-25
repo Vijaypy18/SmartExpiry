@@ -1,14 +1,18 @@
 import { UtensilsCrossed, Home } from 'lucide-react';
-import { LogIn, LogOut } from 'lucide-react';
+import { LogIn, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { logout } from '../../services/api.js';
 import { CartIcon } from '../cart/CartIcon.jsx';
 import { CartDropdown } from '../cart/CartDropdown.jsx';
+import ProfileDropdown from './ProfileDropdown.jsx';
+import UpdateProfileModal from './UpdateProfileModal.jsx';
 import { useState } from 'react';
 
 export default function Navbar ({ onLoginClick, onCartClick, onViewAllCarts, onHomeClick, storeName = {} }) {
   const { user, setUser } = useAuth();
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -65,17 +69,37 @@ export default function Navbar ({ onLoginClick, onCartClick, onViewAllCarts, onH
                 Sign In
               </button>
             ) : (
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 text-red-100 hover:text-red-200 px-3 py-2"
-              >
-                <LogOut className="w-4 h-4" />
-                Logout
-              </button>
+              <div className="relative">
+                <button
+                  onClick={() => setIsProfileOpen(!isProfileOpen)}
+                  className="bg-green-700 text-white p-2 rounded-full hover:bg-green-800 transition"
+                  title="Profile"
+                >
+                  <User className="w-5 h-5" />
+                </button>
+                <ProfileDropdown 
+                  user={user}
+                  isOpen={isProfileOpen}
+                  onClose={() => setIsProfileOpen(false)}
+                  onLogout={handleLogout}
+                  onUpdateClick={() => {
+                    setIsUpdateModalOpen(true);
+                    setIsProfileOpen(false);
+                  }}
+                />
+              </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Update Profile Modal - rendered at navbar level to persist state */}
+      {isUpdateModalOpen && (
+        <UpdateProfileModal
+          user={user}
+          onClose={() => setIsUpdateModalOpen(false)}
+        />
+      )}
     </nav>
   );
 }

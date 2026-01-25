@@ -24,6 +24,24 @@ export const register = (data) =>
 export const logout = () =>
   apiservice.post('/auth/logout');
 
+export const getUserProfile = async () => {
+  try {
+    const res = await apiservice.get('/user/profile');
+    return res.data; // user object
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch user profile');
+  };
+}
+
+export const updateUserProfile = async (data) => {
+  try {
+    const res = await apiservice.put('/user/profile', data);
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Failed to update profile');
+  }
+};
+
 // Store APIs
 export const getStores = () =>
   apiservice.get('/store/');

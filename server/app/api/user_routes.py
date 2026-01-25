@@ -13,7 +13,7 @@ def _sanitize_user_data(user):
     if not user:
         return None
     user.pop('password', None)
-    user.pop('_id', None)
+    user['_id'] = str(user['_id'])
     return user
 
 @user_bp.route('/profile', methods=['GET', 'PUT', 'DELETE'])
@@ -31,12 +31,15 @@ def get_profile():
             data = request.get_json()
             name = data.get('name', None)
             phone = data.get('phone', None)
+            address = data.get('address', None)
 
             update_data = {}
             if name:
                 update_data['name'] = name
             if phone:
                 update_data['phone'] = phone
+            if address:
+                update_data['address'] = address
 
             if not update_data:
                 return jsonify({'message': 'No data to update'}), 400

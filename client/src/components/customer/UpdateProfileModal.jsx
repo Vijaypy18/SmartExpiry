@@ -55,21 +55,28 @@ export default function UpdateProfileModal({ user, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b bg-green-50">
-          <h2 className="text-2xl font-bold text-gray-800">Profile</h2>
+    <div className="fixed inset-0 bg-gradient-to-br from-black/30 via-black/20 to-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all duration-300 hover:shadow-3xl">
+        {/* Header with gradient background */}
+        <div className="flex justify-between items-center p-6 bg-gradient-to-r from-green-600 to-green-500 rounded-t-2xl">
+          <div className="flex items-center gap-3">
+            <div className="bg-white bg-opacity-20 p-2 rounded-full">
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold text-white">Profile</h2>
+          </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition"
+            className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-full transition-all duration-200"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Profile Content */}
-        <div className="p-6 space-y-4">
+        <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded text-sm">
               {error}
@@ -82,18 +89,18 @@ export default function UpdateProfileModal({ user, onClose }) {
           )}
 
           {/* Email (Non-editable) */}
-          <div className="py-3 border-b">
-            <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">
-              Email
+          <div className="py-4 px-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+            <label className="block text-xs font-semibold text-blue-600 uppercase mb-2">
+              📧 Email
             </label>
-            <p className="text-gray-800 font-medium">{user?.email}</p>
+            <p className="text-gray-800 font-semibold">{user?.email}</p>
           </div>
 
           {/* Name Field */}
-          <div className="py-3 border-b">
-            <div className="flex justify-between items-start mb-1">
-              <label className="block text-xs font-semibold text-gray-500 uppercase">
-                Full Name
+          <div className="py-4 px-4 bg-gray-50 rounded-xl border border-gray-200 hover:border-green-300 transition">
+            <div className="flex justify-between items-start mb-2">
+              <label className="block text-xs font-semibold text-gray-600 uppercase">
+                👤 Full Name
               </label>
             </div>
             {editingField === 'name' ? (
@@ -110,7 +117,7 @@ export default function UpdateProfileModal({ user, onClose }) {
                   <button
                     onClick={() => handleSaveField('name')}
                     disabled={loading || !tempValue.trim()}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-lg hover:from-green-700 hover:to-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium"
                   >
                     {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     Save
@@ -118,7 +125,7 @@ export default function UpdateProfileModal({ user, onClose }) {
                   <button
                     onClick={handleCancelEdit}
                     disabled={loading}
-                    className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                    className="flex-1 px-3 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-all duration-200 font-medium"
                   >
                     Cancel
                   </button>
@@ -139,10 +146,10 @@ export default function UpdateProfileModal({ user, onClose }) {
           </div>
 
           {/* Phone Field */}
-          <div className="py-3 border-b">
-            <div className="flex justify-between items-start mb-1">
-              <label className="block text-xs font-semibold text-gray-500 uppercase">
-                Phone
+          <div className="py-4 px-4 bg-gray-50 rounded-xl border border-gray-200 hover:border-green-300 transition">
+            <div className="flex justify-between items-start mb-2">
+              <label className="block text-xs font-semibold text-gray-600 uppercase">
+                📱 Phone
               </label>
             </div>
             {editingField === 'phone' ? (
@@ -159,7 +166,7 @@ export default function UpdateProfileModal({ user, onClose }) {
                   <button
                     onClick={() => handleSaveField('phone')}
                     disabled={loading || !tempValue.trim()}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-lg hover:from-green-700 hover:to-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium"
                   >
                     {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     Save
@@ -167,7 +174,7 @@ export default function UpdateProfileModal({ user, onClose }) {
                   <button
                     onClick={handleCancelEdit}
                     disabled={loading}
-                    className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                    className="flex-1 px-3 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-all duration-200 font-medium"
                   >
                     Cancel
                   </button>
@@ -188,10 +195,10 @@ export default function UpdateProfileModal({ user, onClose }) {
           </div>
 
           {/* Address Field */}
-          <div className="py-3">
-            <div className="flex justify-between items-start mb-1">
-              <label className="block text-xs font-semibold text-gray-500 uppercase">
-                Address
+          <div className="py-4 px-4 bg-gray-50 rounded-xl border border-gray-200 hover:border-green-300 transition">
+            <div className="flex justify-between items-start mb-2">
+              <label className="block text-xs font-semibold text-gray-600 uppercase">
+                📍 Address
               </label>
             </div>
             {editingField === 'address' ? (
@@ -208,7 +215,7 @@ export default function UpdateProfileModal({ user, onClose }) {
                   <button
                     onClick={() => handleSaveField('address')}
                     disabled={loading || !tempValue.trim()}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-lg hover:from-green-700 hover:to-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium"
                   >
                     {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     Save
@@ -216,7 +223,7 @@ export default function UpdateProfileModal({ user, onClose }) {
                   <button
                     onClick={handleCancelEdit}
                     disabled={loading}
-                    className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                    className="flex-1 px-3 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-all duration-200 font-medium"
                   >
                     Cancel
                   </button>

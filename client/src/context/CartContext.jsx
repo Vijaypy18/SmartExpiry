@@ -11,11 +11,9 @@ export const CartProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    console.log('CartContext useEffect triggered');
+
     if (user) {
-      console.log('Fetching all carts for user:', user._id);
       getAllCartsForUser(user._id).then((data) => {
-        console.log('User detected, loading carts:', user._id);
         data = data?.data || [];
         for (const cart of data) {
           setCarts(prev => ({

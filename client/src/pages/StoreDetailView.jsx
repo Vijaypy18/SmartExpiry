@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { MapPin } from 'lucide-react';
 
 import { ProductCard } from '../components/customer/ProductCard.jsx';
-import { getStoreItems } from '../services/api.js';
+import { getStoreCarts, getStoreItems } from '../services/api.js';
 
 const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
+  const [cartItems, setCartItems] = useState([]); // already in cart
 
   useEffect(() => {
     setLoading(true);
@@ -18,7 +19,25 @@ const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) =>
         setProducts([]);
       })
       .finally(() => setLoading(false));
+    getStoreItemsInCart(store._id)
+      .then(items => setCartItems(items))
+      .catch(error => {
+        console.error('Error fetching cart items:', error);
+        setCartItems([]);
+      });
   }, [store._id]);
+
+  const getStoreItemsInCart = async (storeId) => {
+    try {
+      const response = await getStoreCarts(storeId);
+      if (response.data && response.data.success) {
+        return response.data.data.items || [];
+      }
+    }
+    catch (error) {
+      console.error('Error fetching store cart items:', error);
+    }
+  }
 
   const handleAddSuccess = () => {
     setSuccessMessage('Item added to cart! 🎉');
@@ -68,6 +87,7 @@ const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) =>
             <ProductCard
               key={product._id}
               product={product}
+              cartItems={cartItems}
               storeId={store._id}
               onLoginClick={onLoginClick}
               onAddSuccess={handleAddSuccess}

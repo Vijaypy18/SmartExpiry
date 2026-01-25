@@ -30,6 +30,7 @@ export default function App() {
               setCartStoreId(null);
               setView('cart');
             }}
+            onHomeClick={() => setView('home')}
             storeName={stores}
           />
           

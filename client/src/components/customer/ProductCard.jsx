@@ -1,14 +1,30 @@
 import { Plus, Minus } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-export const ProductCard = ({ product, storeId, onLoginClick, onAddSuccess }) => {
+export const ProductCard = ({ product, storeId, cartItems, onLoginClick, onAddSuccess }) => {
   const { user } = useAuth();
   const { addToCart, updateQuantity, removeItem } = useCart();
   const [localQuantity, setLocalQuantity] = useState(0);
   const [loadingState, setLoadingState] = useState(false);
+  const [cartLoading, setCartLoading] = useState(true); // New: Cart data loading state
   const [itemError, setItemError] = useState(null);
+
+  // Initialize cart quantity from cartItems prop
+  useEffect(() => {
+    if (cartItems && Array.isArray(cartItems)) {
+      const cartItem = cartItems.find(item => item.item_id === product._id);
+      if (cartItem) {
+        setLocalQuantity(cartItem.quantity);
+      } else {
+        setLocalQuantity(0);
+      }
+    } else {
+      setLocalQuantity(0);
+    }
+    setCartLoading(false); // Cart data loaded
+  }, [cartItems, product._id]);
 
   const handleAddToCart = async () => {
     if (!user) {
@@ -89,7 +105,17 @@ export const ProductCard = ({ product, storeId, onLoginClick, onAddSuccess }) =>
               <span className="ml-2 text-red-600 font-semibold">Hurry!</span>
             )}
           </div>
-          {localQuantity === 0 ? (
+          
+          {/* Cart Loading Skeleton */}
+          {cartLoading ? (
+            <div className="space-y-2">
+              <div className="h-10 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 rounded-lg animate-pulse"></div>
+              <div className="text-xs text-center text-gray-400 flex items-center justify-center gap-1">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                Loading cart...
+              </div>
+            </div>
+          ) : localQuantity === 0 ? (
             <button
               onClick={handleAddToCart}
               disabled={loadingState || product.stock_quantity === 0}

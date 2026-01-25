@@ -53,7 +53,9 @@ def login():
 
         access_token, refresh_token = jwt_tokens_generation(user['_id'])
 
-        response = make_response(jsonify({'message': 'Login successful'}), 200)
+        response = make_response(jsonify({
+            '_id': str(user['_id']),
+            'message': 'Login successful'}), 200)
         set_access_cookies(response, access_token)
         set_refresh_cookies(response, refresh_token)
 
@@ -84,7 +86,7 @@ def me():
         # remove sensitive fields
         user.pop('password', None)
         user['_id'] = str(user['_id'])
-        return jsonify({'message': 'User is logged in'}), 200
+        return user, 200
     except Exception as e:
         return jsonify({'error': f"Internal Server Error : {str(e)}"}), 500
     

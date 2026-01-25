@@ -35,6 +35,11 @@ export const getStoreItems = (storeId) =>
 export const getStoreCarts = (storeId) =>
   apiservice.get(`/cart/${storeId}`);
 
+export const getAllCartsForUser = async (userId) => {
+  const res = await apiservice.get(`/cart/user/${userId}`);
+  return res.data;
+}
+
 export const addToCart = (storeId, data) =>
   apiservice.post(`/cart/${storeId}/items`, data);
 

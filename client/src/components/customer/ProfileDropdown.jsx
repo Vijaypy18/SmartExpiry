@@ -5,9 +5,8 @@ export default function ProfileDropdown({ user, isOpen, onClose, onLogout, onUpd
 
   return (
     <div className="absolute right-0 top-14 bg-white text-gray-800 rounded-lg shadow-xl z-50 w-80">
-      <div className="absolute right-0 top-14 bg-white text-gray-800 rounded-lg shadow-xl z-50 w-80">
-        {/* Profile Header */}
-        <div className="bg-green-600 text-white p-4 rounded-t-lg flex items-center gap-3">
+      {/* Profile Header */}
+      <div className="bg-green-600 text-white p-4 rounded-t-lg flex items-center gap-3">
           <div className="bg-green-500 p-2 rounded-full">
             <User className="w-6 h-6" />
           </div>
@@ -50,6 +49,5 @@ export default function ProfileDropdown({ user, isOpen, onClose, onLogout, onUpd
           </button>
         </div>
       </div>
-    </div>
   );
 }

@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { CartItems } from '../../components/cart/CartItems';
 
-export const CartPage = ({ storeId, storeName, onBack }) => {
+export const CartPage = ({ storeId: propStoreId, storeName: propStoreName, onBack }) => {
+  const { storeId: paramStoreId } = useParams();
+  const navigate = useNavigate();
   const { getCart, getAllCarts, loading } = useCart();
+  
+  // Use route param if available, otherwise use prop
+  const storeId = paramStoreId || propStoreId;
   const [selectedStore, setSelectedStore] = useState(storeId);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [deliveryDetails, setDeliveryDetails] = useState({
@@ -12,10 +18,21 @@ export const CartPage = ({ storeId, storeName, onBack }) => {
     notes: ''
   });
 
+  // Sync selectedStore when route param changes
+  useEffect(() => {
+    if (paramStoreId) {
+      setSelectedStore(paramStoreId);
+    } else if (propStoreId) {
+      setSelectedStore(propStoreId);
+    } else {
+      setSelectedStore(null);
+    }
+  }, [paramStoreId, propStoreId]);
+
   // If no specific store selected, show all carts
   const cartsToDisplay = selectedStore ? [{ store_id: selectedStore, ...getCart(selectedStore) }] : getAllCarts();
   const currentCart = getCart(selectedStore) || (cartsToDisplay[0] ? getCart(cartsToDisplay[0].store_id) : null);
-  const currentStoreName = storeName || 'Your Store';
+  const currentStoreName = propStoreName || 'Your Store';
 
   // Calculate totals
   const calculateTotals = () => {
@@ -50,7 +67,7 @@ export const CartPage = ({ storeId, storeName, onBack }) => {
       <div className="bg-white shadow-md p-4 mb-6">
         <div className="max-w-7xl mx-auto flex items-center gap-4">
           <button
-            onClick={onBack}
+            onClick={() => onBack ? onBack() : navigate('/home')}
             className="p-2 hover:bg-gray-100 rounded-lg transition"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -68,7 +85,10 @@ export const CartPage = ({ storeId, storeName, onBack }) => {
               {cartsToDisplay.map((cart) => (
                 <button
                   key={cart.store_id}
-                  onClick={() => setSelectedStore(cart.store_id)}
+                  onClick={() => {
+                    setSelectedStore(cart.store_id);
+                    navigate(`/cart/${cart.store_id}`);
+                  }}
                   className={`p-4 rounded-lg border-2 transition font-semibold ${
                     selectedStore === cart.store_id
                       ? 'border-green-600 bg-green-50 text-green-600'

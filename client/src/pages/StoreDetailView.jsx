@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { MapPin } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 import { ProductCard } from '../components/customer/ProductCard.jsx';
 import { getStoreCarts, getStoreItems } from '../services/api.js';
 
 const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) => {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
@@ -48,7 +50,7 @@ const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) =>
   return (
     <div>
       <button
-        onClick={onBack}
+        onClick={() => onBack ? onBack() : navigate('/home')}
         className="mb-6 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-semibold"
       >
         ← Back to Stores
@@ -89,7 +91,7 @@ const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) =>
               product={product}
               cartItems={cartItems}
               storeId={store._id}
-              onLoginClick={onLoginClick}
+              onLoginClick={() => onLoginClick ? onLoginClick() : navigate('/login')}
               onAddSuccess={handleAddSuccess}
             />
           ))}

@@ -1,13 +1,19 @@
 import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { register } from '../services/api';
 
-export default function Register({ onBack }) {
+export default function Register() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await register(form);
-    onBack();
+    try {
+      await register(form);
+      navigate('/login');
+    } catch (error) {
+      console.error('Registration error:', error);
+    }
   };
 
   return (
@@ -36,6 +42,16 @@ export default function Register({ onBack }) {
           Register
         </button>
       </form>
+      
+      <p className="text-sm mt-4 text-center">
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          className="text-green-600 hover:underline"
+        >
+          Sign In
+        </Link>
+      </p>
     </div>
   );
 }

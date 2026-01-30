@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { login } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
-export default function Login({ onSuccess, onRegisterClick }) {
+export default function Login() {
   const { setUser } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
 
@@ -12,7 +14,7 @@ export default function Login({ onSuccess, onRegisterClick }) {
     try {
       const res = await login(form);
       setUser(res.data);
-      onSuccess();
+      navigate('/home');
     } catch {
       setError('Invalid credentials');
     }
@@ -43,13 +45,13 @@ export default function Login({ onSuccess, onRegisterClick }) {
       </form>
 
       <p className="text-sm mt-4 text-center">
-        Don’t have an account?{' '}
-        <button
-          onClick={onRegisterClick}
+        Don't have an account?{' '}
+        <Link
+          to="/register"
           className="text-green-600 hover:underline"
         >
           Register
-        </button>
+        </Link>
       </p>
     </div>
   );

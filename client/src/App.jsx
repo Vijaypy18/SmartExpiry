@@ -8,6 +8,11 @@ import Navbar from './components/customer/Navbar.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Home from './pages/Home.jsx';
+import PartnersPage from './pages/partner/PartnersPage.jsx';
+import PartnerProfile from './pages/partner/PartnerProfile.jsx';
+import PartnerDashboardPage from './pages/partner/PartnerDashboardPage.jsx';
+import StoresManagement from './pages/partner/StoresManagement.jsx';
+import RestaurantsManagement from './pages/partner/RestaurantsManagement.jsx';
 import { getStores } from './services/api.js';
 
 export default function App() {
@@ -27,6 +32,11 @@ export default function App() {
               <Route path="/items" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/partners" element={<PartnersPage />} />
+              <Route path="/partners/dashboard" element={<PartnerDashboardPage />} />
+              <Route path="/partners/profile" element={<PartnerProfileWrapper />} />
+              <Route path="/partners/stores" element={<StoresManagement />} />
+              <Route path="/partners/restaurants" element={<RestaurantsManagement />} />
               <Route 
                 path="/store/:storeId" 
                 element={
@@ -93,4 +103,49 @@ function StoreDetailViewWrapper({ setStores }) {
       }}
     />
   );
+}
+
+// Wrapper component to handle partner profile with partner data
+function PartnerProfileWrapper() {
+  const navigate = useNavigate();
+  const [partner, setPartner] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPartner = async () => {
+      try {
+        const { getPartnerProfile } = await import('./services/api.js');
+        const response = await getPartnerProfile();
+        if (response?.success && response?.data) {
+          setPartner(response.data);
+        } else {
+          navigate('/partners');
+        }
+      } catch (error) {
+        console.error('Error fetching partner:', error);
+        navigate('/partners');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPartner();
+  }, [navigate]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!partner) {
+    return null;
+  }
+
+  return <PartnerProfile partner={partner} />;
 }

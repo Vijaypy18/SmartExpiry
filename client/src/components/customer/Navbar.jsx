@@ -1,13 +1,14 @@
 import { UtensilsCrossed, Home } from 'lucide-react';
-import { LogIn, User } from 'lucide-react';
+import { LogIn, User, Building2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { logout } from '../../services/api.js';
+import { logout, getPartnerProfile } from '../../services/api.js';
 import { CartIcon } from '../cart/CartIcon.jsx';
 import { CartDropdown } from '../cart/CartDropdown.jsx';
 import ProfileDropdown from './ProfileDropdown.jsx';
+import PartnerProfileDropdown from '../partners/PartnerProfileDropdown.jsx';
 import UpdateProfileModal from './UpdateProfileModal.jsx';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Navbar ({ storeName = {} }) {
   const { user, setUser } = useAuth();
@@ -15,6 +16,8 @@ export default function Navbar ({ storeName = {} }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [partner, setPartner] = useState(null);
+  const [isPartner, setIsPartner] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -30,6 +33,35 @@ export default function Navbar ({ storeName = {} }) {
     }
     setIsCartOpen(false);
   };
+
+  // Check if user is a partner
+  useEffect(() => {
+    const checkPartner = async () => {
+      if (user) {
+        // Check user role first
+        if (user.role === 'partner' || user.role === 'partner_pending') {
+          try {
+            const response = await getPartnerProfile();
+            if (response?.success && response?.data) {
+              setPartner(response.data);
+              setIsPartner(true);
+            } else {
+              setIsPartner(false);
+            }
+          } catch (error) {
+            setIsPartner(false);
+          }
+        } else {
+          setIsPartner(false);
+        }
+      } else {
+        setPartner(null);
+        setIsPartner(false);
+      }
+    };
+
+    checkPartner();
+  }, [user]);
   
   return (
     <nav className="bg-green-600 text-white shadow-lg">
@@ -72,6 +104,22 @@ export default function Navbar ({ storeName = {} }) {
                 <LogIn className="w-4 h-4" />
                 Sign In
               </Link>
+            ) : isPartner ? (
+              <div className="relative">
+                <button
+                  onClick={() => setIsProfileOpen(!isProfileOpen)}
+                  className="bg-green-700 text-white p-2 rounded-full hover:bg-green-800 transition"
+                  title="Partner Profile"
+                >
+                  <Building2 className="w-5 h-5" />
+                </button>
+                <PartnerProfileDropdown 
+                  partner={partner}
+                  isOpen={isProfileOpen}
+                  onClose={() => setIsProfileOpen(false)}
+                  onLogout={handleLogout}
+                />
+              </div>
             ) : (
               <div className="relative">
                 <button

@@ -49,6 +49,9 @@ export const getStores = () =>
 export const getStoreItems = (storeId) =>
   apiservice.get(`/item/store/${storeId}`);
 
+export const createPartnerStore = (data) =>
+  apiservice.post('/store/create', data);
+
 // Cart APIs
 export const getStoreCarts = (storeId) =>
   apiservice.get(`/cart/${storeId}`);
@@ -69,3 +72,31 @@ export const removeFromCart = (storeId, itemId) =>
 
 export const getCartSummary = (storeId) =>
   apiservice.get(`/cart/${storeId}/summary`);
+
+// Partner APIs
+export const getPartnerProfile = async () => {
+  try {
+    const res = await apiservice.get('/partner/me');
+    return res.data;
+  } catch (error) {
+    if (error.response?.status === 404) {
+      return null; // No partner account
+    }
+    throw error;
+  }
+};
+
+export const registerPartner = (data) =>
+  apiservice.post('/partner/register', data);
+
+export const updatePartnerProfile = (partnerId, data) =>
+  apiservice.put(`/partner/update/${partnerId}`, data);
+
+export const getPartnerStores = async () => {
+  try {
+    const res = await apiservice.get('/store/partner/all');
+    return res.data;
+  } catch (error) {
+    throw error;
+  }
+};

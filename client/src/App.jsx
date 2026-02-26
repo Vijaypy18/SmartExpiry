@@ -13,6 +13,8 @@ import PartnerProfile from './pages/partner/PartnerProfile.jsx';
 import PartnerDashboardPage from './pages/partner/PartnerDashboardPage.jsx';
 import StoresManagement from './pages/partner/StoresManagement.jsx';
 import RestaurantsManagement from './pages/partner/RestaurantsManagement.jsx';
+import PartnerStoreItems from './pages/partner/PartnerStoreItems.jsx';
+import StoreProfile from './pages/partner/StoreProfile.jsx';
 import { getStores } from './services/api.js';
 
 export default function App() {
@@ -36,7 +38,11 @@ export default function App() {
               <Route path="/partners/dashboard" element={<PartnerDashboardPage />} />
               <Route path="/partners/profile" element={<PartnerProfileWrapper />} />
               <Route path="/partners/stores" element={<StoresManagement />} />
+              <Route path="/partners/stores/:storeId/items" element={<PartnerStoreItems />} />
+              <Route path="/partners/stores/:storeId/profile" element={<StoreProfile />} />
               <Route path="/partners/restaurants" element={<RestaurantsManagement />} />
+              <Route path="/partners/restaurants/:storeId/items" element={<PartnerStoreItems />} />
+              <Route path="/partners/restaurants/:storeId/profile" element={<StoreProfile />} />
               <Route 
                 path="/store/:storeId" 
                 element={

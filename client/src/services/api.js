@@ -49,6 +49,9 @@ export const getStores = () =>
 export const getStoreItems = (storeId) =>
   apiservice.get(`/item/store/${storeId}`);
 
+export const createPartnerItem = (storeId, data) =>
+  apiservice.post(`/item/create/${storeId}`, data);
+
 export const createPartnerStore = (data) =>
   apiservice.post('/store/create', data);
 
@@ -100,3 +103,39 @@ export const getPartnerStores = async () => {
     throw error;
   }
 };
+
+export const getPartnerStoreProfile = async (storeId) => {
+  const res = await apiservice.get(`/store/partner/${storeId}`);
+  return res.data;
+};
+
+export const updatePartnerStoreProfile = (storeId, data) =>
+  apiservice.put(`/store/partner/${storeId}`, data);
+
+export const uploadToCloudinary = (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiservice.post('/store/partner/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
+export const upsertStoreDocument = (storeId, data) =>
+  apiservice.put(`/store/partner/${storeId}/documents`, data);
+
+export const addMenuImages = (storeId, files) => {
+  const formData = new FormData();
+  if (Array.isArray(files)) {
+    files.forEach((f) => formData.append('files', f));
+  } else {
+    formData.append('file', files);
+  }
+  return apiservice.post(`/store/partner/${storeId}/documents/menu-images`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
+export const removeMenuImage = (storeId, link) =>
+  apiservice.delete(`/store/partner/${storeId}/documents/menu-images`, {
+    data: { link },
+  });

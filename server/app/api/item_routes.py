@@ -16,9 +16,9 @@ def create_item(store_id):
             name = data.get('name')
             selling_price = data.get('selling_price')
             base_price = data.get('base_price')
-            quantity = data.get('quantity')
-            unit = data.get('unit')
-            stock_quantity = data.get('stock_quantity')
+            quantity = data.get('quantity') or 1
+            unit = data.get('unit') or 'piece'
+            stock_quantity = data.get('stock_quantity') or 1
             expiry_date = data.get('expiry_date')
             description = data.get('description', None)
             store_id = store_id

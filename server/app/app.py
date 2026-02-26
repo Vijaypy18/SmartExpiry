@@ -18,11 +18,13 @@ def create_app():
     from app.api.store_routes import store_bp
     from app.api.item_routes import item_bp
     from app.api.cart_routes import cart_bp
+    from app.api.partner_routes import partner_bp
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(user_bp, url_prefix='/api/user')
     app.register_blueprint(store_bp, url_prefix='/api/store')
     app.register_blueprint(item_bp, url_prefix='/api/item')
     app.register_blueprint(cart_bp, url_prefix='/api/cart')
+    app.register_blueprint(partner_bp, url_prefix='/api/partner')
 
     return app

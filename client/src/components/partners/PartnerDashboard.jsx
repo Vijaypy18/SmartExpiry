@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Store, UtensilsCrossed, LayoutDashboard, User, Plus } from 'lucide-react';
+import { Store, UtensilsCrossed, LayoutDashboard, Plus } from 'lucide-react';
+import { getPartnerStores } from '../../services/api.js';
 
 export default function PartnerDashboard({ partner }) {
   const navigate = useNavigate();
@@ -9,15 +10,12 @@ export default function PartnerDashboard({ partner }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // TODO: Fetch partner's stores and restaurants when API is ready
-    // For now, we'll use placeholder data
     const fetchData = async () => {
       try {
-        // This will be implemented when the API endpoint is ready
-        // const response = await getPartnerStores();
-        // Filter stores and restaurants
-        setStores([]);
-        setRestaurants([]);
+        const response = await getPartnerStores();
+        const allStores = response?.stores || [];
+        setStores(allStores.filter((s) => !s.category || s.category !== 'restaurant'));
+        setRestaurants(allStores.filter((s) => s.category === 'restaurant'));
       } catch (error) {
         console.error('Error fetching partner data:', error);
       } finally {
@@ -138,7 +136,7 @@ export default function PartnerDashboard({ partner }) {
               <div
                 key={store._id}
                 className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition cursor-pointer"
-                onClick={() => navigate(`/partners/stores/${store._id}`)}
+                onClick={() => navigate(`/partners/stores/${store._id}/items`)}
               >
                 <div className="flex items-center gap-4">
                   <Store className="w-6 h-6 text-green-600" />
@@ -153,7 +151,7 @@ export default function PartnerDashboard({ partner }) {
               <div
                 key={restaurant._id}
                 className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition cursor-pointer"
-                onClick={() => navigate(`/partners/restaurants/${restaurant._id}`)}
+                onClick={() => navigate(`/partners/restaurants/${restaurant._id}/items`)}
               >
                 <div className="flex items-center gap-4">
                   <UtensilsCrossed className="w-6 h-6 text-green-600" />

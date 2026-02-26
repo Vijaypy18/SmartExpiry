@@ -6,11 +6,12 @@ import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function PartnerDashboardPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [partner, setPartner] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!user) {
       navigate('/login');
       return;
@@ -33,9 +34,9 @@ export default function PartnerDashboardPage() {
     };
 
     fetchPartner();
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="w-8 h-8 animate-spin text-green-600" />

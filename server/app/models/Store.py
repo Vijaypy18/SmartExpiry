@@ -40,7 +40,7 @@ class Store:
         return coordinates
     
     @staticmethod
-    def create_restaurant(name, address, owner_id, contact, description=None, location=None, category=None, open_hours=None):
+    def create_restaurant(name, address, owner_id, contact, description=None, location=None, category=None, open_hours=None, documents=None):
         """Create a new restaurant"""
         if location is None:
             location = {'type': 'Point', 'coordinates': [0.0, 0.0]}
@@ -50,6 +50,9 @@ class Store:
 
         if open_hours is None:
             open_hours = {}
+
+        if documents is None:
+            documents = []
 
         if location['type'] != 'Point':
             raise ValueError("Location type must be 'Point'")
@@ -74,6 +77,7 @@ class Store:
                 'notify_followers': True
             },
             'category': category,
+            'documents': [],
             'media': [],
             'verified': False,
             'ratings': {
@@ -157,6 +161,119 @@ class Store:
                 return_document=ReturnDocument.AFTER
             )
             return updated_store
+        except Exception:
+            return None
+        
+    @staticmethod
+    def update_status(store_id, verified):
+        try:
+            updated_store = Store.store_collection.find_one_and_update(
+                {'_id': ObjectId(store_id)},
+                {
+                    '$set': {
+                        'verified': verified,
+                        'updated_at': datetime.utcnow()
+                    }
+                },
+                return_document=ReturnDocument.AFTER
+            )
+            return updated_store
+        except Exception:
+            return None
+
+    DOC_TYPES_SINGLE = ('fssai_license', 'pan_card', 'bank_account', 'gst_number')
+    DOC_TYPE_MENU_IMAGES = 'menu_and_food_images'
+
+    @staticmethod
+    def upsert_document(store_id, doc_type, link, input_value=''):
+        """
+        Upsert a single-document type. Schema: { type, link, input_value }.
+        Used for: fssai_license, pan_card, bank_account, gst_number.
+        """
+        if doc_type not in Store.DOC_TYPES_SINGLE:
+            return None
+        doc = {
+            '_id': ObjectId(),
+            'type': doc_type,
+            'link': link,
+            'input_value': input_value or '',
+            'status': 'pending',
+            'uploaded_at': datetime.utcnow(),
+        }
+        try:
+            store = Store.store_collection.find_one({'_id': ObjectId(store_id)})
+            if not store:
+                return None
+            docs = store.get('documents', [])
+            # Remove existing doc of this type
+            docs = [d for d in docs if d.get('type') != doc_type]
+            docs.append(doc)
+            updated = Store.store_collection.find_one_and_update(
+                {'_id': ObjectId(store_id)},
+                {'$set': {'documents': docs, 'updated_at': datetime.utcnow()}},
+                return_document=ReturnDocument.AFTER
+            )
+            return updated
+        except Exception:
+            return None
+
+    @staticmethod
+    def upsert_menu_images(store_id, links):
+        """
+        Upsert menu and food images. Schema: { type: 'menu_and_food_images', links: [url1, url2, ...] }.
+        Replaces entire links array.
+        """
+        try:
+            store = Store.store_collection.find_one({'_id': ObjectId(store_id)})
+            if not store:
+                return None
+            docs = store.get('documents', [])
+            docs = [d for d in docs if d.get('type') != Store.DOC_TYPE_MENU_IMAGES]
+            docs.append({
+                '_id': ObjectId(),
+                'type': Store.DOC_TYPE_MENU_IMAGES,
+                'links': list(links) if links else [],
+                'uploaded_at': datetime.utcnow(),
+            })
+            updated = Store.store_collection.find_one_and_update(
+                {'_id': ObjectId(store_id)},
+                {'$set': {'documents': docs, 'updated_at': datetime.utcnow()}},
+                return_document=ReturnDocument.AFTER
+            )
+            return updated
+        except Exception:
+            return None
+
+    @staticmethod
+    def add_menu_image(store_id, link):
+        """Append a single image link to menu_and_food_images."""
+        try:
+            store = Store.store_collection.find_one({'_id': ObjectId(store_id)})
+            if not store:
+                return None
+            docs = store.get('documents', [])
+            menu_doc = next((d for d in docs if d.get('type') == Store.DOC_TYPE_MENU_IMAGES), None)
+            if menu_doc:
+                links = list(menu_doc.get('links', [])) + [link]
+            else:
+                links = [link]
+            return Store.upsert_menu_images(store_id, links)
+        except Exception:
+            return None
+
+    @staticmethod
+    def remove_menu_image(store_id, link):
+        """Remove a link from menu_and_food_images."""
+        try:
+            store = Store.store_collection.find_one({'_id': ObjectId(store_id)})
+            if not store:
+                return None
+            docs = store.get('documents', [])
+            menu_doc = next((d for d in docs if d.get('type') == Store.DOC_TYPE_MENU_IMAGES), None)
+            if not menu_doc:
+                return store
+            links = [u for u in menu_doc.get('links', []) if u != link]
+            return Store.upsert_menu_images(store_id, links)
         except Exception:
             return None
         

@@ -7,14 +7,15 @@ import PartnerDashboard from '../../components/partners/PartnerDashboard.jsx';
 import { Loader2 } from 'lucide-react';
 
 export default function PartnersPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [partner, setPartner] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showRegistration, setShowRegistration] = useState(false);
 
   useEffect(() => {
-    // Check if user is logged in
+    // Wait for auth to finish before checking user
+    if (authLoading) return;
     if (!user) {
       navigate('/login');
       return;
@@ -38,14 +39,14 @@ export default function PartnersPage() {
     };
 
     checkPartnerAccount();
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   const handleRegistrationSuccess = (partnerData) => {
     setPartner(partnerData);
     setShowRegistration(false);
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="w-8 h-8 animate-spin text-green-600" />

@@ -200,5 +200,32 @@ class Partner:
         except Exception:
             return None
 
+    @staticmethod
+    def find_one_and_update(filter_query, update_data, return_document=ReturnDocument.AFTER):
+        """
+        Find and update a partner document in MongoDB.
+        
+        Args:
+            filter_query (dict): MongoDB query filter (e.g., {'_id': ObjectId(id)})
+            update_data (dict): Data to update (can be raw data or use operators like {'$set': {...}})
+            return_document: ReturnDocument.AFTER or ReturnDocument.BEFORE
+        
+        Returns:
+            dict: Updated partner document or None if not found/error
+        """
+        try:
+            # If update_data doesn't have operators, wrap it in $set
+            if update_data and not any(key.startswith('$') for key in update_data.keys()):
+                update_data = {'$set': update_data}
+            
+            updated = Partner.partner_collection.find_one_and_update(
+                filter_query,
+                update_data,
+                return_document=return_document
+            )
+            return updated
+        except Exception:
+            return None
+
 # Ensure indexes at import
 Partner._ensure_indexes()

@@ -1,6 +1,6 @@
 import { UtensilsCrossed, Home } from 'lucide-react';
 import { LogIn, User, Building2 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { logout, getPartnerProfile } from '../../services/api.js';
 import { CartIcon } from '../cart/CartIcon.jsx';
@@ -13,6 +13,7 @@ import { useState, useEffect } from 'react';
 export default function Navbar ({ storeName = {} }) {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -104,7 +105,7 @@ export default function Navbar ({ storeName = {} }) {
                 <LogIn className="w-4 h-4" />
                 Sign In
               </Link>
-            ) : isPartner ? (
+            ) : isPartner && location.pathname.startsWith('/partners') ? (
               <div className="relative">
                 <button
                   onClick={() => setIsProfileOpen(!isProfileOpen)}

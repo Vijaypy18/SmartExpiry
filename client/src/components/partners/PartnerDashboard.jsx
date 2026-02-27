@@ -98,7 +98,7 @@ export default function PartnerDashboard({ partner }) {
       {/* Recent Stores/Restaurants */}
       <div className="bg-white rounded-xl shadow-lg p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold text-gray-800">Your Locations</h2>
+          <h2 className="text-2xl font-bold text-gray-800">Your Enterprises</h2>
           <div className="flex gap-2">
             <button
               onClick={() => navigate('/partners/stores')}

@@ -32,7 +32,8 @@ export default function StoresManagement() {
         if (partnerResponse?.success && partnerResponse?.data) {
           setPartner(partnerResponse.data);
           const storesResponse = await getPartnerStores();
-          setStores(storesResponse?.stores || []);
+          const storesList = (storesResponse?.stores || []).filter(s => !s.category || s.category !== 'restaurant');
+          setStores(storesList);
         } else {
           navigate('/partners');
         }
@@ -81,7 +82,8 @@ export default function StoresManagement() {
         setShowCreateForm(false);
         setFormData({ store_name: '', store_address: '' });
         const storesResponse = await getPartnerStores();
-        setStores(storesResponse?.stores || []);
+        const storesList = (storesResponse?.stores || []).filter(s => !s.category || s.category !== 'restaurant');
+        setStores(storesList);
       }
     } catch (error) {
       console.error('Error creating store:', error);

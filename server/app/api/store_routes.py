@@ -145,6 +145,7 @@ def _serialize_store(store):
     for key in ('created_at', 'updated_at'):
         if store.get(key) and hasattr(store[key], 'isoformat'):
             store[key] = store[key].isoformat()
+    store['media'] = [u for u in store.get('media', []) if isinstance(u, str)]
     return store
 
 
@@ -305,6 +306,57 @@ def store_menu_images(store_id):
                 return jsonify({'message': 'link is required'}), 400
             updated = Store.remove_menu_image(store_id, link)
             return jsonify({'success': True, 'store': _serialize_store(updated)}), 200
+    except Exception as e:
+        return jsonify({'error': f"Internal Server Error: {str(e)}"}), 500
+
+
+@store_bp.route('/partner/<store_id>/media/upload', methods=['POST'])
+@jwt_required()
+def upload_store_media(store_id):
+    """
+    Upload one or more store media images to Cloudinary and save only URLs in store.media.
+    Form-data: files[] or file
+    """
+    try:
+        from app.services.cloudinary_service import upload_file
+        user_id = get_jwt_identity()
+        store, _ = _get_partner_store(store_id, user_id)
+        if not store:
+            return jsonify({'message': 'Store not found or access denied'}), 404
+
+        files = request.files.getlist('files') or request.files.getlist('file')
+        if not files or (len(files) == 1 and not files[0].filename):
+            return jsonify({'message': 'No file(s) provided'}), 400
+
+        links = []
+        for f in files:
+            if f.filename:
+                result = upload_file(f, folder='store_media')
+                links.append(result['url'])
+
+        updated = Store.add_media(store_id, links)
+        return jsonify({'success': True, 'store': _serialize_store(updated)}), 201
+    except Exception as e:
+        return jsonify({'error': f"Internal Server Error: {str(e)}"}), 500
+
+
+@store_bp.route('/partner/<store_id>/media', methods=['DELETE'])
+@jwt_required()
+def delete_store_media(store_id):
+    """Remove one media URL from store.media array."""
+    try:
+        user_id = get_jwt_identity()
+        store, _ = _get_partner_store(store_id, user_id)
+        if not store:
+            return jsonify({'message': 'Store not found or access denied'}), 404
+
+        data = request.get_json() or {}
+        link = data.get('link')
+        if not link:
+            return jsonify({'message': 'link is required'}), 400
+
+        updated = Store.remove_media(store_id, link)
+        return jsonify({'success': True, 'store': _serialize_store(updated)}), 200
     except Exception as e:
         return jsonify({'error': f"Internal Server Error: {str(e)}"}), 500
 

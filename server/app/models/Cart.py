@@ -4,12 +4,13 @@ from datetime import datetime
 from bson import ObjectId
 from pymongo import ReturnDocument, ASCENDING
 from flask import jsonify
+from flask_jwt_extended import get_jwt_identity
 
 class Cart:
     cart_collection = get_db().get_collection('carts')
     
     # Create indexes for better query performance
-    cart_collection.create_index([('store_id', 1)], unique=True)  # One cart per store
+    cart_collection.create_index([('store_id', 1), ('customer_id', 1)], unique=True)  # One cart per store per customer
     cart_collection.create_index([('customer_id', 1)])
     cart_collection.create_index([('updated_at', 1)])
     cart_collection.create_index([('items.item_id', 1)])
@@ -76,8 +77,8 @@ class Cart:
     @staticmethod
     def get_or_create_store_cart(store_id, customer_id=None):
         """
-        Get existing cart for store or create new one.
-        Each store has only one cart.
+        Get existing cart for store and customer or create new one.
+        Each customer has one cart per store.
         
         Args:
             store_id (str): Store ID
@@ -89,8 +90,11 @@ class Cart:
         try:
             store_id_obj = ObjectId(store_id)
             
-            # Try to find existing cart for store
-            cart = Cart.cart_collection.find_one({'store_id': store_id_obj})
+            # Try to find existing cart for store and customer
+            query = {'store_id': store_id_obj}
+            if customer_id:
+                query['customer_id'] = ObjectId(customer_id)
+            cart = Cart.cart_collection.find_one(query)
             
             if cart:
                 # Clean expired items from existing cart
@@ -381,7 +385,7 @@ class Cart:
     @staticmethod
     def get_cart(store_id):
         """
-        Get store's cart with expired items cleaned up.
+        Get user's cart for the store with expired items cleaned up.
         
         Args:
             store_id (str): Store ID
@@ -390,8 +394,10 @@ class Cart:
             dict: Cart document or None
         """
         try:
+            customer_id = get_jwt_identity()
             store_id_obj = ObjectId(store_id)
-            cart = Cart.cart_collection.find_one({'store_id': store_id_obj})
+            customer_id_obj = ObjectId(customer_id)
+            cart = Cart.cart_collection.find_one({'store_id': store_id_obj, 'customer_id': customer_id_obj})
             
             if not cart:
                 return None

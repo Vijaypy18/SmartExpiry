@@ -276,6 +276,41 @@ class Store:
             return Store.upsert_menu_images(store_id, links)
         except Exception:
             return None
+
+    @staticmethod
+    def add_media(store_id, links):
+        """Append one or more media URLs to store.media array."""
+        try:
+            clean_links = [u for u in (links or []) if isinstance(u, str) and u.strip()]
+            if not clean_links:
+                return Store.store_collection.find_one({'_id': ObjectId(store_id)})
+            updated = Store.store_collection.find_one_and_update(
+                {'_id': ObjectId(store_id)},
+                {
+                    '$push': {'media': {'$each': clean_links}},
+                    '$set': {'updated_at': datetime.utcnow()}
+                },
+                return_document=ReturnDocument.AFTER
+            )
+            return updated
+        except Exception:
+            return None
+
+    @staticmethod
+    def remove_media(store_id, link):
+        """Remove a media URL from store.media array."""
+        try:
+            updated = Store.store_collection.find_one_and_update(
+                {'_id': ObjectId(store_id)},
+                {
+                    '$pull': {'media': link},
+                    '$set': {'updated_at': datetime.utcnow()}
+                },
+                return_document=ReturnDocument.AFTER
+            )
+            return updated
+        except Exception:
+            return None
         
 # Ensure indexes are created when the module is loaded
 Store._ensure_indexes()

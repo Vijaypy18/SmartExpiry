@@ -2,6 +2,7 @@ from app.db import get_db
 from datetime import datetime, timedelta
 from bson import ObjectId
 from flask import jsonify
+from pymongo import ReturnDocument
 
 class Item:
     item_collection = get_db().get_collection('items')
@@ -39,7 +40,7 @@ class Item:
         raise TypeError("Date must be string (ISO format) or datetime object")
 
     @staticmethod
-    def create_item(name, description, selling_price, base_price, quantity, unit, stock_quantity, expiry_date, store_id):
+    def create_item(name, description, selling_price, base_price, quantity, unit, stock_quantity, expiry_date, store_id, media=None):
         """
         Create a new item in the database with proper date handling.
         """
@@ -60,6 +61,7 @@ class Item:
             'expiry_date': parsed_expiry,  # Stored as datetime object
             'is_expired': is_expired,
             'store_id': ObjectId(store_id),
+            'media': list(media) if media else [],
             'created_at': datetime.utcnow(),
             'updated_at': datetime.utcnow()
         }
@@ -167,11 +169,31 @@ class Item:
             updated_item = Item.item_collection.find_one_and_update(
                 {'_id': ObjectId(item_id)},
                 {'$set': update_data},
-                return_document=True
+                return_document=ReturnDocument.AFTER
             )
             return updated_item
         except Exception as e:
             print(f"Error updating item: {str(e)}")
+            return None
+
+    @staticmethod
+    def add_media(item_id, links):
+        """Append one or more image URLs to item.media array."""
+        try:
+            clean_links = [u for u in (links or []) if isinstance(u, str) and u.strip()]
+            if not clean_links:
+                return Item.find_by_id(item_id)
+            updated = Item.item_collection.find_one_and_update(
+                {'_id': ObjectId(item_id)},
+                {
+                    '$push': {'media': {'$each': clean_links}},
+                    '$set': {'updated_at': datetime.utcnow()}
+                },
+                return_document=ReturnDocument.AFTER
+            )
+            return updated
+        except Exception as e:
+            print(f"Error adding item media: {str(e)}")
             return None
 
     @staticmethod

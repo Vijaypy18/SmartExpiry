@@ -99,11 +99,20 @@ export const ProductCard = ({ product, storeId, cartItems, onLoginClick, onAddSu
               </span>
             )}
           </div>
-          <div className="text-xs text-gray-500 mb-3">
-            Stock: {product.stock_quantity} left
-            {product.stock_quantity <= 5 && (
-              <span className="ml-2 text-red-600 font-semibold">Hurry!</span>
-            )}
+          <div className="text-xs text-gray-600 mb-3">
+            <div className="flex flex-col gap-1">
+              <span>
+                Stock: {product.stock_quantity} left
+                {product.stock_quantity <= 5 && (
+                  <span className="ml-2 text-red-600 font-semibold">Hurry!</span>
+                )}
+              </span>
+              {product.expiry_date && (
+                <span className={Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) <= 3 ? 'text-red-600 font-semibold' : ''}>
+                  Expires in {Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24))} day{Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) !== 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
           </div>
           
           {/* Cart Loading Skeleton */}

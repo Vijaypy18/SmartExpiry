@@ -23,7 +23,7 @@ export default function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-[url('/src/assets/bg_food_waste.png')] bg-cover bg-center bg-no-repeat">
           <Navbar storeName={stores} />
           
           <main className="max-w-7xl mx-auto px-4 py-8">

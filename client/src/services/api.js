@@ -139,3 +139,34 @@ export const removeMenuImage = (storeId, link) =>
   apiservice.delete(`/store/partner/${storeId}/documents/menu-images`, {
     data: { link },
   });
+
+// Store media (images) - array of URLs in MongoDB
+export const uploadStoreMedia = (storeId, files) => {
+  const formData = new FormData();
+  if (Array.isArray(files)) {
+    files.forEach((f) => formData.append('files', f));
+  } else {
+    formData.append('file', files);
+  }
+  return apiservice.post(`/store/partner/${storeId}/media/upload`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
+export const deleteStoreMedia = (storeId, link) =>
+  apiservice.delete(`/store/partner/${storeId}/media`, {
+    data: { link },
+  });
+
+// Item media
+export const uploadItemMedia = (itemId, files) => {
+  const formData = new FormData();
+  if (Array.isArray(files)) {
+    files.forEach((f) => formData.append('files', f));
+  } else {
+    formData.append('file', files);
+  }
+  return apiservice.post(`/item/${itemId}/media/upload`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};

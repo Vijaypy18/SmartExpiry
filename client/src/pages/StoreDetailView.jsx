@@ -64,8 +64,16 @@ const StoreDetailView = ({ store, onBack, onAddToCartSuccess, onLoginClick }) =>
       
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center text-4xl">
-            {store.image}
+          <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center overflow-hidden">
+            {(store?.media?.[0] || store?.image) ? (
+              <img
+                src={store.media?.[0] || store.image}
+                alt={store?.name || 'Store'}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-4xl">🏪</span>
+            )}
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-800">{store.name}</h2>

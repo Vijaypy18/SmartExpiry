@@ -11,6 +11,17 @@ export const ProductCard = ({ product, storeId, cartItems, onLoginClick, onAddSu
   const [cartLoading, setCartLoading] = useState(true); // New: Cart data loading state
   const [itemError, setItemError] = useState(null);
 
+  // compute expiry info for display
+  const daysUntilExpiry = product.expiry_date
+    ? Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24))
+    : null;
+  const expiryText = daysUntilExpiry !== null
+    ? (daysUntilExpiry <= 0 ? 'Expired' : `Expires in ${daysUntilExpiry} day${daysUntilExpiry !== 1 ? 's' : ''}`)
+    : '';
+  const expiryClass = daysUntilExpiry !== null && daysUntilExpiry <= 3
+    ? 'text-red-600 font-semibold'
+    : '';
+
   // Initialize cart quantity from cartItems prop
   useEffect(() => {
     if (cartItems && Array.isArray(cartItems)) {
@@ -85,8 +96,16 @@ export const ProductCard = ({ product, storeId, cartItems, onLoginClick, onAddSu
         </div>
       )}
       <div className="flex gap-4">
-        <div className="w-20 h-20 bg-gradient-to-br from-orange-200 to-orange-300 rounded-lg flex items-center justify-center text-4xl flex-shrink-0">
-          {product.image || '🍕'}
+        <div className="w-20 h-20 bg-gradient-to-br from-orange-200 to-orange-300 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+          {(product?.media?.[0] || product?.image) ? (
+            <img
+              src={product.media?.[0] || product.image}
+              alt={product?.name || 'Item'}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-4xl">🍕</span>
+          )}
         </div>
         <div className="flex-1">
           <h4 className="font-bold text-gray-800 mb-1">{product.name}</h4>
@@ -107,9 +126,9 @@ export const ProductCard = ({ product, storeId, cartItems, onLoginClick, onAddSu
                   <span className="ml-2 text-red-600 font-semibold">Hurry!</span>
                 )}
               </span>
-              {product.expiry_date && (
-                <span className={Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) <= 3 ? 'text-red-600 font-semibold' : ''}>
-                  Expires in {Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24))} day{Math.ceil((new Date(product.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)) !== 1 ? 's' : ''}
+              {daysUntilExpiry !== null && (
+                <span className={expiryClass}>
+                  {expiryText}
                 </span>
               )}
             </div>

@@ -51,8 +51,18 @@ export const CartItems = ({ cart, storeId, storeName }) => {
 
       {cart.items.map((item) => {
         const isLoading = loadingItemId === item.item_id;
-        const daysUntilExpiry = item.days_until_expiry || 
-          Math.ceil((new Date(item.expiry_date) - new Date()) / (1000 * 60 * 60 * 24));
+        // compute days until expiry only if we have a date
+        const daysUntilExpiry = item.expiry_date
+          ? (item.days_until_expiry ?? Math.ceil((new Date(item.expiry_date) - new Date()) / (1000 * 60 * 60 * 24)))
+          : null;
+        console.log(item);
+        // derive display text and warning class
+        const expiryText = daysUntilExpiry !== null
+          ? (daysUntilExpiry <= 0 ? 'Expired' : `Expires in ${daysUntilExpiry} day${daysUntilExpiry !== 1 ? 's' : ''}`)
+          : '';
+        const expiryClass = daysUntilExpiry !== null && daysUntilExpiry <= 3
+          ? 'text-red-600 font-semibold'
+          : '';
 
         return (
           <div key={item.item_id} className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition">
@@ -73,12 +83,19 @@ export const CartItems = ({ cart, storeId, storeName }) => {
                 </div>
 
                 {/* Stock Info */}
-                <div className="text-xs text-gray-600 mb-3">
-                  <span className={daysUntilExpiry <= 3 ? 'text-red-600 font-semibold' : ''}>
-                    Expires in {daysUntilExpiry} day{daysUntilExpiry !== 1 ? 's' : ''}
-                  </span>
-                  <span className="text-gray-400 ml-2">Max stock: {item.max_stock_at_addition}</span>
-                </div>
+                {daysUntilExpiry !== null && (
+                  <div className="text-xs text-gray-600 mb-3">
+                    <span className={expiryClass}>
+                      {expiryText}
+                    </span>
+                    <span className="text-gray-400 ml-2">Max stock: {item.max_stock_at_addition}</span>
+                  </div>
+                )}
+                {daysUntilExpiry === null && (
+                  <div className="text-xs text-gray-600 mb-3">
+                    <span className="text-gray-400">No expiry data</span>
+                  </div>
+                )}
 
                 {/* Quantity Control */}
                 <div className="flex items-center gap-3">

@@ -1,7 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { ArrowLeft, Plus, Package, Loader2, Settings } from 'lucide-react';
-import { getPartnerStores, getStoreItems, createPartnerItem } from '../../services/api.js';
+import {
+  getPartnerStores,
+  getStoreItems,
+  createPartnerItem,
+  uploadItemMedia,
+} from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function PartnerStoreItems() {
@@ -15,6 +20,8 @@ export default function PartnerStoreItems() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [itemMediaFiles, setItemMediaFiles] = useState([]);
+  const itemMediaInputRef = useRef(null);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -93,7 +100,7 @@ export default function PartnerStoreItems() {
 
     setSubmitting(true);
     try {
-      await createPartnerItem(storeId, {
+      const createRes = await createPartnerItem(storeId, {
         name: formData.name.trim(),
         description: formData.description.trim() || undefined,
         base_price: bp,
@@ -103,6 +110,11 @@ export default function PartnerStoreItems() {
         stock_quantity: stock,
         expiry_date: formData.expiry_date,
       });
+
+      const newItemId = createRes?.data?.item_id;
+      if (newItemId && itemMediaFiles.length > 0) {
+        await uploadItemMedia(newItemId, itemMediaFiles);
+      }
 
       setShowCreateForm(false);
       setFormData({
@@ -115,6 +127,8 @@ export default function PartnerStoreItems() {
         stock_quantity: '1',
         expiry_date: '',
       });
+      setItemMediaFiles([]);
+      if (itemMediaInputRef.current) itemMediaInputRef.current.value = '';
       const itemsResponse = await getStoreItems(storeId);
       setItems(itemsResponse.data?.items || []);
     } catch (error) {
@@ -222,6 +236,28 @@ export default function PartnerStoreItems() {
                 {errors.expiry_date && (
                   <p className="mt-1 text-sm text-red-600">
                     {errors.expiry_date}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Item Images (optional)
+                </label>
+                <input
+                  ref={itemMediaInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    setItemMediaFiles(files);
+                  }}
+                  className="w-full text-sm text-gray-500"
+                />
+                {itemMediaFiles.length > 0 && (
+                  <p className="mt-2 text-sm text-gray-600">
+                    Selected: {itemMediaFiles.length} image(s)
                   </p>
                 )}
               </div>
@@ -432,15 +468,24 @@ export default function PartnerStoreItems() {
                       className="border-b border-gray-100 hover:bg-gray-50"
                     >
                       <td className="py-4 px-4">
-                        <div>
-                          <p className="font-medium text-gray-800">
-                            {item.name}
-                          </p>
-                          {item.description && (
-                            <p className="text-sm text-gray-500 truncate max-w-xs">
-                              {item.description}
-                            </p>
+                        <div className="flex items-start gap-3">
+                          {item.media?.[0] && (
+                            <img
+                              src={item.media[0]}
+                              alt={item.name}
+                              className="w-14 h-14 rounded-lg object-cover border border-gray-200 flex-shrink-0"
+                            />
                           )}
+                          <div>
+                            <p className="font-medium text-gray-800">
+                              {item.name}
+                            </p>
+                            {item.description && (
+                              <p className="text-sm text-gray-500 truncate max-w-xs">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="py-4 px-4 text-gray-600">

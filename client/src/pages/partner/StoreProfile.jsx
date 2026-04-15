@@ -11,6 +11,7 @@ import {
   Plus,
   Loader2,
   Building2,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   getPartnerStoreProfile,
@@ -19,6 +20,8 @@ import {
   upsertStoreDocument,
   addMenuImages,
   removeMenuImage,
+  uploadStoreMedia,
+  deleteStoreMedia,
 } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -52,6 +55,9 @@ export default function StoreProfile() {
   const [docUploading, setDocUploading] = useState({});
   const [newSlot, setNewSlot] = useState('');
   const [activeSection, setActiveSection] = useState(null);
+  const [storeMediaUploading, setStoreMediaUploading] = useState(false);
+  const [storeMediaError, setStoreMediaError] = useState('');
+  const storeMediaInputRef = useRef(null);
 
   const isRestaurant = location.pathname.includes('/restaurants/');
   const backBase = isRestaurant ? '/partners/restaurants' : '/partners/stores';
@@ -197,6 +203,45 @@ export default function StoreProfile() {
         ...e,
         menu_and_food_images: err.response?.data?.message || 'Failed to remove',
       }));
+    }
+  };
+
+  const handleStoreMediaUpload = async () => {
+    setStoreMediaError('');
+    const files = storeMediaInputRef.current?.files;
+    if (!files || files.length === 0) {
+      setStoreMediaError('Select at least one image to upload');
+      return;
+    }
+    setStoreMediaUploading(true);
+    try {
+      await uploadStoreMedia(storeId, Array.from(files));
+      const res = await getPartnerStoreProfile(storeId);
+      setStore(res?.store);
+      if (storeMediaInputRef.current) storeMediaInputRef.current.value = '';
+    } catch (err) {
+      setStoreMediaError(
+        err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          'Failed to upload images',
+      );
+    } finally {
+      setStoreMediaUploading(false);
+    }
+  };
+
+  const handleRemoveStoreMedia = async (link) => {
+    setStoreMediaError('');
+    try {
+      await deleteStoreMedia(storeId, link);
+      const res = await getPartnerStoreProfile(storeId);
+      setStore(res?.store);
+    } catch (err) {
+      setStoreMediaError(
+        err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          'Failed to remove image',
+      );
     }
   };
 
@@ -515,6 +560,62 @@ export default function StoreProfile() {
                 placeholder="Pickup instructions for customers"
               />
             </div>
+          </div>
+        </SectionCard>
+
+        {/* Store Images */}
+        <SectionCard
+          icon={<ImageIcon className="w-5 h-5" />}
+          title="Store Images"
+          isOpen={activeSection === 'store_media'}
+          onToggle={() => toggleSection('store_media')}
+        >
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <input
+                ref={storeMediaInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="flex-1 text-sm text-gray-500 file:mr-2 file:py-2 file:px-4 file:rounded file:border-0 file:bg-green-50 file:text-green-700"
+              />
+              <button
+                type="button"
+                onClick={handleStoreMediaUpload}
+                disabled={storeMediaUploading}
+                className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50"
+              >
+                {storeMediaUploading ? 'Uploading...' : 'Upload'}
+              </button>
+            </div>
+
+            {storeMediaError && (
+              <p className="text-sm text-red-600">{storeMediaError}</p>
+            )}
+
+            {store.media?.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {store.media.map((url, idx) => (
+                  <div key={`${url}-${idx}`} className="relative group">
+                    <img
+                      src={url}
+                      alt={`Store media ${idx + 1}`}
+                      className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveStoreMedia(url)}
+                      className="absolute top-1 right-1 w-7 h-7 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition text-sm leading-none"
+                      title="Remove image"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No store images uploaded yet.</p>
+            )}
           </div>
         </SectionCard>
 

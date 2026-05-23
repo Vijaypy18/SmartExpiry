@@ -10,7 +10,7 @@ from app.models.Partner import Partner
 from app.models.Store import Store
 from app.models.User import User
 
-admin_bp = Blueprint('admin', __name__, url_prefix='/api/admin')
+admin_bp = Blueprint('admin', __name__)
 
 
 def _store_status(store):

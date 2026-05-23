@@ -34,13 +34,20 @@ def create_app():
         from app.api.admin_routes import admin_bp
         print("STEP 7: Registering Auth Blueprint")
         app.register_blueprint(auth_bp, url_prefix='/api/auth')
+        print("STEP 8: Registering Other Blueprints")
         app.register_blueprint(user_bp, url_prefix='/api/user')
+        print("STEP 9: Registering Store Blueprint")
         app.register_blueprint(store_bp, url_prefix='/api/store')
+        print("STEP 10: Registering Item Blueprint")
         app.register_blueprint(item_bp, url_prefix='/api/item')
+        print("STEP 11: Registering Cart Blueprint")
         app.register_blueprint(cart_bp, url_prefix='/api/cart')
+        print("STEP 12: Registering Partner Blueprint")
         app.register_blueprint(partner_bp, url_prefix='/api/partner')
+        print("STEP 13: Registering Inventory Blueprint")
         app.register_blueprint(inventory_bp, url_prefix='/api/inventory')
-        app.register_blueprint(admin_bp)
+        print("STEP 14: Registering Admin Blueprint")
+        app.register_blueprint(admin_bp, url_prefix='/api/admin')
 
         return app
     

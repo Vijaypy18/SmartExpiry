@@ -361,6 +361,3 @@ class Store:
             return updated
         except Exception:
             return None
-        
-# Ensure indexes are created when the module is loaded
-Store._ensure_indexes()

@@ -240,6 +240,3 @@ class Partner:
             return updated
         except Exception:
             return None
-
-# Ensure indexes at import
-Partner._ensure_indexes()

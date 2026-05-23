@@ -1,3 +1,4 @@
+from ast import Store
 import os
 import traceback
 from flask import Flask
@@ -39,6 +40,12 @@ def create_app():
         from app.api.inventory_routes import inventory_bp
         print("STEP 13: Admin Blueprint Import")
         from app.api.admin_routes import admin_bp
+
+        from app.models.Store import Store
+        from app.models.Partner import Partner
+        Store._ensure_indexes()
+        Partner._ensure_indexes()
+        
         print("STEP 14: Registering Blueprints")
         app.register_blueprint(auth_bp, url_prefix='/api/auth')
         print("STEP 15: Registering User Blueprint")

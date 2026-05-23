@@ -13,8 +13,13 @@ export default function Login() {
     e.preventDefault();
     try {
       const res = await login(form);
-      setUser(res.data);
-      navigate('/home');
+      const userObject = res.data?.user || res.data;
+      setUser(userObject);
+      if (userObject?.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/home');
+      }
     } catch {
       setError('Invalid credentials');
     }

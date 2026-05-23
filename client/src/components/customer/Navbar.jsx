@@ -78,7 +78,7 @@ export default function Navbar ({ storeName = {} }) {
             </Link>
             <Link to="/home" className="flex items-center gap-2">
               <UtensilsCrossed className="w-8 h-8" />
-              <span className="text-2xl font-bold">SaveBite</span>
+              <span className="text-2xl font-bold">SmartExpiry</span>
             </Link>
           </div>
           <div className="flex items-center gap-4 relative">
@@ -105,6 +105,34 @@ export default function Navbar ({ storeName = {} }) {
                 <LogIn className="w-4 h-4" />
                 Sign In
               </Link>
+            ) : user.role === 'admin' ? (
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/admin/dashboard"
+                  className="bg-white text-green-600 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100"
+                >
+                  Admin Panel
+                </Link>
+                <div className="relative">
+                  <button
+                    onClick={() => setIsProfileOpen(!isProfileOpen)}
+                    className="bg-green-700 text-white p-2 rounded-full hover:bg-green-800 transition"
+                    title="Profile"
+                  >
+                    <User className="w-5 h-5" />
+                  </button>
+                  <ProfileDropdown 
+                    user={user}
+                    isOpen={isProfileOpen}
+                    onClose={() => setIsProfileOpen(false)}
+                    onLogout={handleLogout}
+                    onUpdateClick={() => {
+                      setIsUpdateModalOpen(true);
+                      setIsProfileOpen(false);
+                    }}
+                  />
+                </div>
+              </div>
             ) : isPartner && location.pathname.startsWith('/partners') ? (
               <div className="relative">
                 <button

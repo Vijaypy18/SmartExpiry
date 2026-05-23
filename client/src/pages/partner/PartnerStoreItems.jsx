@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { ArrowLeft, Plus, Package, Loader2, Settings } from 'lucide-react';
+import { ArrowLeft, Plus, Package, Loader2, Settings, TrendingUp } from 'lucide-react';
 import {
   getPartnerStores,
   getStoreItems,
@@ -186,11 +186,61 @@ export default function PartnerStoreItems() {
             Profile
           </button>
           <button
+            onClick={() => navigate(`/partners/stores/${storeId}/inventory/upload`)}
+            className="flex items-center gap-2 px-5 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+          >
+            <Package className="w-5 h-5" />
+            Inventory
+          </button>
+          <button
             onClick={() => setShowCreateForm(true)}
             className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition shadow-lg hover:shadow-xl"
           >
             <Plus className="w-5 h-5" />
             Add Item
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-bold text-gray-800">Inventory Management</h2>
+        </div>
+        <p className="text-gray-600 text-sm mb-4">
+          Upload inventory, record daily sales, and view ML-powered discount suggestions for this store.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button
+            onClick={() => navigate(`/partners/stores/${storeId}/inventory/upload`)}
+            className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-left"
+          >
+            <Package className="w-8 h-8 text-blue-600" />
+            <div>
+              <p className="font-medium text-gray-800">Upload Inventory</p>
+              <p className="text-sm text-gray-600">Import from Excel</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => navigate(`/partners/stores/${storeId}/inventory/daily-sales`)}
+            className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-left"
+          >
+            <TrendingUp className="w-8 h-8 text-green-600" />
+            <div>
+              <p className="font-medium text-gray-800">Daily Sales</p>
+              <p className="text-sm text-gray-600">Record sales data</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => navigate(`/partners/stores/${storeId}/inventory/suggestions`)}
+            className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-left"
+          >
+            <TrendingUp className="w-8 h-8 text-purple-600" />
+            <div>
+              <p className="font-medium text-gray-800">ML Suggestions</p>
+              <p className="text-sm text-gray-600">Discount recommendations</p>
+            </div>
           </button>
         </div>
       </div>

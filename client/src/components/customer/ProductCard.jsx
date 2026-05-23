@@ -45,7 +45,6 @@ export const ProductCard = ({ product, storeId, cartItems, onLoginClick, onAddSu
 
     setLoadingState(true);
     setItemError(null);
-    
     const success = await addToCart(storeId, product._id, 1);
     if (success) {
       setLocalQuantity(1);

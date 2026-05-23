@@ -29,9 +29,11 @@ export const CartProvider = ({ children }) => {
     if (!user) return;
     
     try {
+      console.log('CartContext.loadStoreCart ->', storeId);
       setLoading(true);
       setError(null);
       const response = await getStoreCarts(storeId);
+      console.log('CartContext.loadStoreCart response ->', response && response.status, response && response.data);
       
       if (response.data && response.data.success) {
         setCarts(prev => ({
@@ -55,11 +57,13 @@ export const CartProvider = ({ children }) => {
     }
 
     try {
+      console.log('CartContext.addToCart ->', { storeId, itemId, quantity });
       setError(null);
       const response = await apiAddToCart(storeId, {
         item_id: itemId,
         quantity: quantity
       });
+      console.log('CartContext.addToCart response ->', response && response.status, response && response.data);
 
       if (response.data && response.data.success) {
         // Reload cart after adding
@@ -68,6 +72,7 @@ export const CartProvider = ({ children }) => {
       }
       return false;
     } catch (err) {
+      console.error('CartContext.addToCart error ->', err.response?.status, err.response?.data);
       const errorMsg = err.response?.data?.message || 'Failed to add item to cart';
       setError(errorMsg);
       return false;

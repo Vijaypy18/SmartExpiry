@@ -56,7 +56,7 @@ export default function Home() {
             <div className="lg:col-span-2">
               <div className="flex items-center gap-2 mb-4">
                 <Building2 className="w-6 h-6 text-green-600" />
-                <h3 className="text-xl font-bold text-gray-800">SaveBite</h3>
+                <h3 className="text-xl font-bold text-gray-800">SmartExpiry</h3>
               </div>
               <p className="text-gray-600 mb-4">
                 We're committed to reducing food waste and helping you save money while supporting local businesses. 
@@ -78,8 +78,8 @@ export default function Home() {
                   <Mail className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-medium text-gray-700">Email</p>
-                    <a href="mailto:support@savebite.com" className="text-sm text-gray-600 hover:text-green-600 transition">
-                      support@savebite.com
+                    <a href="mailto:support@SmartExpiry.com" className="text-sm text-gray-600 hover:text-green-600 transition">
+                      support@SmartExpiry.com
                     </a>
                   </div>
                 </div>
@@ -103,8 +103,8 @@ export default function Home() {
                   <Mail className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-medium text-gray-700">Admin Email</p>
-                    <a href="mailto:admin@savebite.com" className="text-sm text-gray-600 hover:text-green-600 transition">
-                      admin@savebite.com
+                    <a href="mailto:admin@SmartExpiry.com" className="text-sm text-gray-600 hover:text-green-600 transition">
+                      admin@SmartExpiry.com
                     </a>
                   </div>
                 </div>
@@ -121,7 +121,7 @@ export default function Home() {
 
           <div className="mt-8 pt-8 border-t border-green-200 text-center">
             <p className="text-sm text-gray-600">
-              © {new Date().getFullYear()} SaveBite. All rights reserved.
+              © {new Date().getFullYear()} SmartExpiry. All rights reserved.
             </p>
           </div>
         </div>

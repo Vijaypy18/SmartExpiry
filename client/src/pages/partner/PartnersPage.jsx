@@ -64,12 +64,12 @@ export default function PartnersPage() {
               Partner with us
             </h1>
             <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-              Join SaveBite and help reduce food waste while growing your business. 
+              Join SmartExpiry and help reduce food waste while growing your business. 
               Connect with customers looking for great deals on quality food.
             </p>
             
             <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-6">Why Partner with SaveBite?</h2>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-6">Why Partner with SmartExpiry?</h2>
               <div className="grid md:grid-cols-3 gap-6 text-left">
                 <div className="p-4 bg-green-50 rounded-lg">
                   <div className="text-3xl mb-2">📈</div>

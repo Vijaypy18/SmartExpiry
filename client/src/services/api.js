@@ -140,6 +140,49 @@ export const removeMenuImage = (storeId, link) =>
     data: { link },
   });
 
+// ============================================================
+// Inventory Management APIs
+// ============================================================
+
+// Download inventory template Excel
+export const downloadInventoryTemplate = () => {
+  return apiservice.get('/inventory/template', {
+    responseType: 'blob',
+  });
+};
+
+// Upload inventory Excel file
+export const uploadInventory = (file, storeId) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('store_id', storeId);
+  return apiservice.post('/inventory/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
+// Get ML discount suggestions for a store
+export const getDiscountSuggestions = (storeId) => {
+  return apiservice.get(`/inventory/suggestions/${storeId}`);
+};
+
+// Confirm and publish a discount sale
+export const confirmSale = (saleData) => {
+  return apiservice.post('/inventory/confirm-sale', saleData);
+};
+
+// Record daily sales data
+export const recordDailySales = (salesData) => {
+  return apiservice.post('/inventory/daily-sales', salesData);
+};
+
+// Get all inventory batches for a store
+export const getInventoryBatches = (storeId, filters = {}) => {
+  const params = new URLSearchParams(filters).toString();
+  const query = params ? `?${params}` : '';
+  return apiservice.get(`/inventory/batches/${storeId}${query}`);
+};
+
 // Store media (images) - array of URLs in MongoDB
 export const uploadStoreMedia = (storeId, files) => {
   const formData = new FormData();
@@ -169,4 +212,70 @@ export const uploadItemMedia = (itemId, files) => {
   return apiservice.post(`/item/${itemId}/media/upload`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
+};
+
+// ============================================================
+// Admin APIs
+// ============================================================
+
+export const fetchAdminStats = async () => {
+  try {
+    const res = await apiservice.get('/admin/stats');
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error || 'Failed to fetch admin stats');
+  }
+};
+
+export const fetchVerificationRequests = async (filters = {}) => {
+  try {
+    const params = new URLSearchParams();
+    if (filters.status) params.append('status', filters.status);
+    if (filters.skip) params.append('skip', filters.skip);
+    if (filters.limit) params.append('limit', filters.limit);
+    
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await apiservice.get(`/admin/verification-requests${query}`);
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error || 'Failed to fetch verification requests');
+  }
+};
+
+export const fetchVerificationRequestDetail = async (requestId) => {
+  try {
+    const res = await apiservice.get(`/admin/verification-requests/${requestId}`);
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error || 'Failed to fetch request details');
+  }
+};
+
+export const approveVerificationRequest = async (requestId, data = {}) => {
+  try {
+    const res = await apiservice.post(`/admin/verification-requests/${requestId}/approve`, data);
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error || 'Failed to approve request');
+  }
+};
+
+export const rejectVerificationRequest = async (requestId, data) => {
+  try {
+    const res = await apiservice.post(`/admin/verification-requests/${requestId}/reject`, data);
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error || 'Failed to reject request');
+  }
+};
+
+export const updateVerificationAdminNotes = async (requestId, adminNotes) => {
+  try {
+    const res = await apiservice.put(`/admin/verification-requests/${requestId}/notes`, {
+      admin_notes: adminNotes
+    });
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.error || 'Failed to update notes');
+  }
 };

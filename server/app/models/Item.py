@@ -6,13 +6,19 @@ from pymongo import ReturnDocument
 
 class Item:
     item_collection = get_db().get_collection('items')
-    
-    # Create indexes for better query performance
-    item_collection.create_index([('store_id', 1)])
-    item_collection.create_index([('expiry_date', 1)])
-    item_collection.create_index([('created_at', 1)])
-    item_collection.create_index([('is_expired', 1)])
-    item_collection.create_index([('stock_quantity', 1)])
+
+    @staticmethod
+    def _ensure_indexes():
+        """Create necessary indexes for items."""
+        coll = Item.item_collection
+        try:
+            coll.create_index([('store_id', 1)])
+            coll.create_index([('expiry_date', 1)])
+            coll.create_index([('created_at', 1)])
+            coll.create_index([('is_expired', 1)])
+            coll.create_index([('stock_quantity', 1)])
+        except Exception as e:
+            print(f"Error creating item indexes: {e}")
 
     @staticmethod
     def _parse_number(value, field_name):

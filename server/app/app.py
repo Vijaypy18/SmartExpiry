@@ -43,9 +43,18 @@ def create_app():
 
         from app.models.Store import Store
         from app.models.Partner import Partner
+        from app.models.Cart import Cart
+        from app.models.Item import Item
+        from app.models.User import User
+        from app.models.VerificationRequest import VerificationRequest
+        
         Store._ensure_indexes()
         Partner._ensure_indexes()
-        
+        Cart._ensure_indexes()
+        Item._ensure_indexes()
+        User._ensure_indexes()
+        VerificationRequest._ensure_indexes()
+
         print("STEP 14: Registering Blueprints")
         app.register_blueprint(auth_bp, url_prefix='/api/auth')
         print("STEP 15: Registering User Blueprint")

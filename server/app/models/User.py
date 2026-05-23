@@ -6,6 +6,17 @@ class User:
     user_collection = get_db().get_collection('users')
 
     @staticmethod
+    def _ensure_indexes():
+        """Create necessary indexes for users."""
+        coll = User.user_collection
+        try:
+            coll.create_index([('email', 1)], unique=True)
+            coll.create_index([('created_at', 1)])
+            coll.create_index([('role', 1)])
+        except Exception as e:
+            print(f"Error creating user indexes: {e}")
+
+    @staticmethod
     def create_user(name, email, phone, password_hash,address="", role='customer'):
         """Create a new user in the database."""
         user_data = {

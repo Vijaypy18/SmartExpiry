@@ -8,22 +8,28 @@ from flask_jwt_extended import get_jwt_identity
 
 class Cart:
     cart_collection = get_db().get_collection('carts')
-    
-    # Ensure the cart index is correct for one customer cart per store.
-    # If an incorrect unique index exists on store_id alone, drop it.
-    try:
-        for index_name, index_info in cart_collection.index_information().items():
-            if index_info.get('key') == [('store_id', 1)] and index_info.get('unique'):
-                cart_collection.drop_index(index_name)
-                break
-    except Exception as e:
-        print(f"Error dropping incorrect store_id unique index: {e}")
 
-    cart_collection.create_index([('store_id', 1), ('customer_id', 1)], unique=True)  # One cart per store per customer
-    cart_collection.create_index([('customer_id', 1)])
-    cart_collection.create_index([('updated_at', 1)])
-    cart_collection.create_index([('items.item_id', 1)])
-    cart_collection.create_index([('items.expiry_date', 1)])
+    @staticmethod
+    def _ensure_indexes():
+        """Create necessary indexes for carts."""
+        coll = Cart.cart_collection
+        try:
+            # Drop incorrect unique index on store_id alone if it exists
+            for index_name, index_info in coll.index_information().items():
+                if index_info.get('key') == [('store_id', 1)] and index_info.get('unique'):
+                    coll.drop_index(index_name)
+                    break
+        except Exception as e:
+            print(f"Error dropping incorrect store_id unique index: {e}")
+        
+        try:
+            coll.create_index([('store_id', 1), ('customer_id', 1)], unique=True)  # One cart per store per customer
+            coll.create_index([('customer_id', 1)])
+            coll.create_index([('updated_at', 1)])
+            coll.create_index([('items.item_id', 1)])
+            coll.create_index([('items.expiry_date', 1)])
+        except Exception as e:
+            print(f"Error creating cart indexes: {e}")
 
     @staticmethod
     def _validate_stock(item_id, requested_quantity, store_id):

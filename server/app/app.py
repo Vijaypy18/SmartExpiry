@@ -1,8 +1,12 @@
+import os
 from flask import Flask
 from app.config import Config
 from app.db import init_db
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
+
+from dotenv import load_dotenv
+load_dotenv()
 
 def create_app():
     app = Flask(__name__)
@@ -10,10 +14,8 @@ def create_app():
 
     init_db(app)
 
-    CORS(app, resources={r"/api/*": {"origins": [
-        "FRONTEND_URL",
-        "http://localhost:5173",
-        "http://localhost:3000",
+    CORS(app, supports_credentials=True, resources={r"/api/*": {"origins": [
+        os.getenv("FRONTEND_URL", "http://localhost:5173")
     ]}})
     jwt = JWTManager(app)
 

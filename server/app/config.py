@@ -4,6 +4,7 @@ load_dotenv()
 
 class Config:
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/food_waste_db_latest")
+    MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "food_waste_db_latest")
     PROPAGATE_EXCEPTIONS = True
     DEBUG = False
 

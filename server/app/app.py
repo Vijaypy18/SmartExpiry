@@ -23,30 +23,37 @@ def create_app():
         ]}})
         print("STEP 5: JWT Setup")
         jwt = JWTManager(app)
-        print("STEP 6: Registering Blueprints")
+        print("STEP 6: Auth Blueprint Import")
         from app.api.auth_routes import auth_bp
+        print("STEP 7: User Blueprint Import")
         from app.api.user_routes import user_bp
+        print("STEP 8: Store Blueprint Import")
         from app.api.store_routes import store_bp
+        print("STEP 9: Item Blueprint Import")
         from app.api.item_routes import item_bp
+        print("STEP 10: Cart Blueprint Import")
         from app.api.cart_routes import cart_bp
+        print("STEP 11: Partner Blueprint Import")
         from app.api.partner_routes import partner_bp
+        print("STEP 12: Inventory Blueprint Import")
         from app.api.inventory_routes import inventory_bp
+        print("STEP 13: Admin Blueprint Import")
         from app.api.admin_routes import admin_bp
-        print("STEP 7: Registering Auth Blueprint")
+        print("STEP 14: Registering Blueprints")
         app.register_blueprint(auth_bp, url_prefix='/api/auth')
-        print("STEP 8: Registering Other Blueprints")
+        print("STEP 15: Registering User Blueprint")
         app.register_blueprint(user_bp, url_prefix='/api/user')
-        print("STEP 9: Registering Store Blueprint")
+        print("STEP 16: Registering Store Blueprint")
         app.register_blueprint(store_bp, url_prefix='/api/store')
-        print("STEP 10: Registering Item Blueprint")
+        print("STEP 17: Registering Item Blueprint")
         app.register_blueprint(item_bp, url_prefix='/api/item')
-        print("STEP 11: Registering Cart Blueprint")
+        print("STEP 18: Registering Cart Blueprint")
         app.register_blueprint(cart_bp, url_prefix='/api/cart')
-        print("STEP 12: Registering Partner Blueprint")
+        print("STEP 19: Registering Partner Blueprint")
         app.register_blueprint(partner_bp, url_prefix='/api/partner')
-        print("STEP 13: Registering Inventory Blueprint")
+        print("STEP 20: Registering Inventory Blueprint")
         app.register_blueprint(inventory_bp, url_prefix='/api/inventory')
-        print("STEP 14: Registering Admin Blueprint")
+        print("STEP 21: Registering Admin Blueprint")
         app.register_blueprint(admin_bp, url_prefix='/api/admin')
 
         return app

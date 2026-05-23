@@ -55,17 +55,31 @@ class Partner:
                 } for d in documents
             ],
             'status': 'pending',
+            'verification_status': 'pending',  # Admin verification: pending, approved, rejected
+            'verified_by': None,
+            'verified_at': None,
+            'rejection_reason': None,
             'verification_history': [],
             'created_at': datetime.utcnow(),
             'updated_at': datetime.utcnow()
         }
         res = Partner.partner_collection.insert_one(partner_data)
+        partner_id = str(res.inserted_id)
+        
         # mark user role as partner_pending
         try:
             User.find_one_and_update({'_id': ObjectId(user_id)}, {'role': 'partner_pending'})
         except Exception:
             pass
-        return str(res.inserted_id)
+        
+        # Create verification request for admin review
+        try:
+            from app.models.VerificationRequest import VerificationRequest
+            VerificationRequest.create_verification_request(partner_id, [], documents)
+        except Exception as e:
+            print(f"Warning: Could not create verification request: {str(e)}")
+        
+        return partner_id
 
     @staticmethod
     def find_by_user_id(user_id):

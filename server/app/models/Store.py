@@ -4,6 +4,14 @@ from pymongo import ReturnDocument, ASCENDING, DESCENDING
 from bson import ObjectId
 from flask import jsonify
 
+# Import PostgreSQL sync service
+try:
+    from app.services.store_sync import StoreSync
+    POSTGRES_SYNC_AVAILABLE = True
+except ImportError:
+    POSTGRES_SYNC_AVAILABLE = False
+    StoreSync = None
+
 class Store:
     store_collection = get_db().get_collection('stores')
 
@@ -53,6 +61,18 @@ class Store:
 
         if documents is None:
             documents = []
+        documents = [
+            {
+                '_id': ObjectId(),
+                'type': doc.get('type'),
+                'link': doc.get('link') or doc.get('url', ''),
+                'input_value': doc.get('input_value', ''),
+                'status': doc.get('status', 'pending'),
+                'uploaded_at': datetime.utcnow(),
+            }
+            for doc in documents
+            if isinstance(doc, dict)
+        ]
 
         if location['type'] != 'Point':
             raise ValueError("Location type must be 'Point'")
@@ -77,9 +97,12 @@ class Store:
                 'notify_followers': True
             },
             'category': category,
-            'documents': [],
+            'documents': documents,
             'media': [],
             'verified': False,
+            'verification_status': 'pending',
+            'verified_by': None,
+            'verified_at': None,
             'ratings': {
                 'avg_rating': 0.0,
                 'num_ratings': 0
@@ -88,21 +111,31 @@ class Store:
             'updated_at': datetime.utcnow()
         }
         results = Store.store_collection.insert_one(store_data)
-        return str(results.inserted_id)
+        store_id = str(results.inserted_id)
+        
+        # Sync to PostgreSQL
+        if POSTGRES_SYNC_AVAILABLE:
+            store_data['_id'] = ObjectId(store_id)
+            StoreSync.create_store(store_data)
+        
+        return store_id
     
     @staticmethod
     def find_by_id(store_id):
         """Find a restaurant by its ID."""
         try:
+            if not isinstance(store_id, ObjectId):
+                store_id = ObjectId(store_id)
             return Store.store_collection.find_one({'_id': store_id})
         except Exception:
             return None
         
     @staticmethod
-    def fetch_all():
-        """Fetch all stores."""
+    def fetch_all(verified_only=False):
+        """Fetch all stores, optionally returning only verified stores."""
         try:
-            return list(Store.store_collection.find())
+            query = {'verified': True} if verified_only else {}
+            return list(Store.store_collection.find(query))
         except Exception:
             return []
     
@@ -130,6 +163,11 @@ class Store:
                 {'$set': update_data},
                 return_document=ReturnDocument.AFTER
             )
+            
+            # Sync to PostgreSQL
+            if updated_restaurant and POSTGRES_SYNC_AVAILABLE:
+                StoreSync.update_store(str(store_id), update_data)
+            
             return updated_restaurant
         except Exception:
             return None
@@ -165,10 +203,12 @@ class Store:
             return None
         
     @staticmethod
-    def update_status(store_id, verified):
+    def update_store_status(store_id, verified):
         try:
+            if not isinstance(store_id, ObjectId):
+                store_id = ObjectId(store_id)
             updated_store = Store.store_collection.find_one_and_update(
-                {'_id': ObjectId(store_id)},
+                {'_id': store_id},
                 {
                     '$set': {
                         'verified': verified,
@@ -210,7 +250,12 @@ class Store:
             docs.append(doc)
             updated = Store.store_collection.find_one_and_update(
                 {'_id': ObjectId(store_id)},
-                {'$set': {'documents': docs, 'updated_at': datetime.utcnow()}},
+                {'$set': {
+                    'documents': docs,
+                    'verified': False,
+                    'verification_status': 'pending',
+                    'updated_at': datetime.utcnow()
+                }},
                 return_document=ReturnDocument.AFTER
             )
             return updated
@@ -237,7 +282,12 @@ class Store:
             })
             updated = Store.store_collection.find_one_and_update(
                 {'_id': ObjectId(store_id)},
-                {'$set': {'documents': docs, 'updated_at': datetime.utcnow()}},
+                {'$set': {
+                    'documents': docs,
+                    'verified': False,
+                    'verification_status': 'pending',
+                    'updated_at': datetime.utcnow()
+                }},
                 return_document=ReturnDocument.AFTER
             )
             return updated

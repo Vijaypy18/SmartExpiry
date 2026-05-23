@@ -48,6 +48,8 @@ def create_item(store_id):
             return jsonify({'message': 'Item created successfully', 'item_id': item_id}), 201
         else:
             return jsonify({'error': 'Method not allowed'}), 405
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         return jsonify({'error': f"Internal Server Error : {str(e)}"}), 500
     

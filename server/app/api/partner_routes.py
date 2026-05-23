@@ -23,7 +23,7 @@ def get_current_partner():
             doc['_id'] = str(doc['_id'])
             if doc.get('verifier_id'):
                 doc['verifier_id'] = str(doc['verifier_id'])
-        
+        partner['verified_by'] = str(partner.get('verified_by')) if partner.get('verified_by') else None
         return jsonify({
             'success': True,
             'data': partner
@@ -41,6 +41,7 @@ def get_partner_profile():
             return jsonify({'message': 'Partner profile not found'}), 404
         partner['_id'] = str(partner['_id'])
         partner['user_id'] = str(partner['user_id'])
+        partner['verified_by'] = str(partner.get('verified_by')) if partner.get('verified_by') else None
         for doc in partner.get('documents', []):
             doc['_id'] = str(doc['_id'])
             if doc.get('verifier_id'):

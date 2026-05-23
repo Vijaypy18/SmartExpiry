@@ -9,7 +9,16 @@ from flask_jwt_extended import get_jwt_identity
 class Cart:
     cart_collection = get_db().get_collection('carts')
     
-    # Create indexes for better query performance
+    # Ensure the cart index is correct for one customer cart per store.
+    # If an incorrect unique index exists on store_id alone, drop it.
+    try:
+        for index_name, index_info in cart_collection.index_information().items():
+            if index_info.get('key') == [('store_id', 1)] and index_info.get('unique'):
+                cart_collection.drop_index(index_name)
+                break
+    except Exception as e:
+        print(f"Error dropping incorrect store_id unique index: {e}")
+
     cart_collection.create_index([('store_id', 1), ('customer_id', 1)], unique=True)  # One cart per store per customer
     cart_collection.create_index([('customer_id', 1)])
     cart_collection.create_index([('updated_at', 1)])
@@ -107,9 +116,9 @@ class Cart:
                         {'_id': cart['_id']},
                         {'$set': {'items': active_items, 'updated_at': datetime.utcnow()}}
                     )
-                
+                print("Existing cart found and returned", cart)
                 return cart
-            
+            print("New cart is created")
             # Create new cart if doesn't exist
             cart_data = {
                 'store_id': store_id_obj,
@@ -150,7 +159,7 @@ class Cart:
                 return False, validation_msg, None
             
             store_id_obj = ObjectId(store_id)
-            item_id_obj = ObjectId(item_id)
+            item_id_obj = item_id
             
             # Get item details
             item = Item.find_by_id(item_id)
@@ -159,6 +168,7 @@ class Cart:
             
             # Get or create cart
             cart = Cart.get_or_create_store_cart(store_id, user_id)
+            print("Cart created")
             if not cart:
                 return False, "Failed to get/create cart", None
             
@@ -168,7 +178,7 @@ class Cart:
                 if cart_item['item_id'] == item_id_obj:
                     existing_item_index = idx
                     break
-            
+            print("Existing item index:", existing_item_index)
             if existing_item_index is not None:
                 # Update existing item
                 old_quantity = cart['items'][existing_item_index]['quantity']
@@ -198,7 +208,8 @@ class Cart:
                     'updated_at': datetime.utcnow()
                 }
                 cart['items'].append(new_cart_item)
-            
+                print("Item added to cart items list", cart['items'])
+                print("cart id", cart['_id'])
             # Recalculate totals
             cart['total_quantity'] = sum(item['quantity'] for item in cart['items'])
             cart['total_price'] = sum(item['total_price'] for item in cart['items'])
@@ -215,7 +226,11 @@ class Cart:
                 }},
                 return_document=ReturnDocument.AFTER
             )
-            
+            print("Cart updated in database", updated_cart)
+            if not updated_cart:
+                print(f"Failed to persist cart update for cart_id={cart.get('_id')}")
+                return False, "Failed to update cart in database", None
+
             return True, f"Item added successfully. Max stock: {max_stock}", {
                 'item_id': str(item_id_obj),
                 'item_name': item['name'],
@@ -273,18 +288,23 @@ class Cart:
             
             store_id_obj = ObjectId(store_id)
             item_id_obj = ObjectId(item_id)
-            
-            cart = Cart.cart_collection.find_one({'store_id': store_id_obj})
+
+            # Scope cart lookup to the current customer to avoid mixing carts across users
+            customer_id = get_jwt_identity()
+            if not customer_id:
+                return False, "Cannot determine user", None
+            customer_id_obj = ObjectId(customer_id)
+
+            cart = Cart.cart_collection.find_one({'store_id': store_id_obj, 'customer_id': customer_id_obj})
             if not cart:
                 return False, "Cart not found", None
             
             # Find item in cart
             item_index = None
             for idx, cart_item in enumerate(cart['items']):
-                if cart_item['item_id'] == item_id_obj:
+                if str(cart_item['item_id']) == str(item_id):
                     item_index = idx
                     break
-            
             if item_index is None:
                 return False, "Item not in cart", None
             
@@ -314,7 +334,11 @@ class Cart:
                 }},
                 return_document=ReturnDocument.AFTER
             )
-            
+
+            if not updated_cart:
+                print(f"Failed to persist quantity update for cart_id={cart.get('_id')}")
+                return False, "Failed to update cart in database", None
+
             return True, "Quantity updated successfully", {
                 'item_id': str(item_id_obj),
                 'quantity': new_quantity,
@@ -341,8 +365,14 @@ class Cart:
         try:
             store_id_obj = ObjectId(store_id)
             item_id_obj = ObjectId(item_id)
-            
-            cart = Cart.cart_collection.find_one({'store_id': store_id_obj})
+
+            # Scope cart lookup to current customer
+            customer_id = get_jwt_identity()
+            if not customer_id:
+                return False, "Cannot determine user", None
+            customer_id_obj = ObjectId(customer_id)
+
+            cart = Cart.cart_collection.find_one({'store_id': store_id_obj, 'customer_id': customer_id_obj})
             if not cart:
                 return False, "Cart not found", None
             
@@ -440,9 +470,15 @@ class Cart:
         """
         try:
             store_id_obj = ObjectId(store_id)
-            
+
+            # Scope empty operation to current customer's cart only
+            customer_id = get_jwt_identity()
+            if not customer_id:
+                return False, "Cannot determine user"
+            customer_id_obj = ObjectId(customer_id)
+
             result = Cart.cart_collection.update_one(
-                {'store_id': store_id_obj},
+                {'store_id': store_id_obj, 'customer_id': customer_id_obj},
                 {'$set': {
                     'items': [],
                     'total_quantity': 0,

@@ -5,7 +5,8 @@ from bson import ObjectId
 from app.models.Cart import Cart
 from app.models.Item import Item
 
-cart_bp = Blueprint('cart', __name__, url_prefix='/carts')
+# Routes are mounted under '/api/cart' in app.py; keep paths simple
+cart_bp = Blueprint('cart', __name__)
 
 
 # ===================== Helper Functions =====================
@@ -33,6 +34,25 @@ def success_response(data, message="Success", status_code=200):
     }), status_code
 
 
+def serialize_expiry(value):
+    if hasattr(value, 'isoformat'):
+        return value.isoformat()
+    return value
+
+
+def serialize_cart_item(item):
+    return {
+        'item_id': str(item['item_id']),
+        'item_name': item['item_name'],
+        'quantity': item.get('quantity'),
+        'unit': item.get('unit', 'piece'),
+        'unit_price': item.get('unit_price'),
+        'total_price': item.get('total_price'),
+        'expiry_date': serialize_expiry(item.get('expiry_date')),
+        'max_stock_at_addition': item.get('max_stock_at_addition', 'N/A')
+    }
+
+
 # ===================== Cart Routes =====================
 
 @cart_bp.route('/<store_id>', methods=['GET'])
@@ -50,26 +70,14 @@ def get_cart(store_id):
         cart = Cart.get_cart(store_id)
         
         if not cart:
-            return success_response(None, "Cart not found", 404)
+            return error_response("Cart not found", 404)
         
         cart_data = {
             'cart_id': str(cart['_id']),
             'store_id': str(cart['store_id']),
-            'items': [
-                {
-                    'item_id': str(item['item_id']),
-                    'item_name': item['item_name'],
-                    'quantity': item['quantity'],
-                    'unit': item['unit'],
-                    'unit_price': item['unit_price'],
-                    'total_price': item['total_price'],
-                    'expiry_date': item['expiry_date'].isoformat(),
-                    'max_stock_at_addition': item.get('max_stock_at_addition', 'N/A')
-                }
-                for item in cart.get('items', [])
-            ],
-            'total_quantity': cart['total_quantity'],
-            'total_price': cart['total_price'],
+            'items': [serialize_cart_item(item) for item in cart.get('items', [])],
+            'total_quantity': cart.get('total_quantity'),
+            'total_price': cart.get('total_price'),
             'item_count': len(cart.get('items', [])),
             'created_at': cart['created_at'].isoformat(),
             'updated_at': cart['updated_at'].isoformat()
@@ -100,21 +108,9 @@ def get_all_user_carts(user_id):
                 'cart_id': str(cart['_id']),
                 'store_id': str(cart['store_id']),
                 'item_count': len(cart.get('items', [])),
-                'items': [
-                    {
-                        'item_id': str(item['item_id']),
-                        'item_name': item['item_name'],
-                        'quantity': item['quantity'],
-                        'unit': item['unit'],
-                        'unit_price': item['unit_price'],
-                        'total_price': item['total_price'],
-                        'expiry_date': item['expiry_date'].isoformat(),
-                        'max_stock_at_addition': item.get('max_stock_at_addition', 'N/A')
-                    }
-                    for item in cart.get('items', [])
-                ],
-                'total_quantity': cart['total_quantity'],
-                'total_price': cart['total_price'],
+                'items': [serialize_cart_item(item) for item in cart.get('items', [])],
+                'total_quantity': cart.get('total_quantity'),
+                'total_price': cart.get('total_price'),
                 'created_at': cart['created_at'].isoformat(),
                 'updated_at': cart['updated_at'].isoformat()
             })
@@ -141,7 +137,7 @@ def get_cart_summary(store_id):
         summary = Cart.get_cart_summary(store_id)
         
         if not summary:
-            return success_response(None, "Cart not found", 404)
+            return error_response("Cart not found", 404)
         
         return success_response(summary, "Cart summary retrieved successfully")
         
@@ -168,6 +164,7 @@ def add_item_to_cart(store_id):
             return error_response("Invalid store ID format", 400)
         
         data = request.get_json()
+        print(f"Received data for add_item_to_cart: {data}")
         if not data:
             return error_response("Request body is required", 400)
         

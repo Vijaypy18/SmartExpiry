@@ -33,7 +33,7 @@ def register():
         if User.find_by_email(email):
             return jsonify({'message': 'User already exists'}), 400
 
-        user_id = User.create_user(name, email, phone, generate_password_hash(password), role)
+        user_id = User.create_user(name, email, phone, generate_password_hash(password), role=role)
         return jsonify({'message': 'User created', 'user_id': user_id}), 201
     except Exception as e:
         return jsonify({'error': f"Internal Server Error : {str(e)}"}), 500

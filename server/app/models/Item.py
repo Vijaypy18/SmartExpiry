@@ -15,6 +15,26 @@ class Item:
     item_collection.create_index([('stock_quantity', 1)])
 
     @staticmethod
+    def _parse_number(value, field_name):
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{field_name} must be a number")
+        if number < 0:
+            raise ValueError(f"{field_name} cannot be negative")
+        return number
+
+    @staticmethod
+    def _parse_int(value, field_name):
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{field_name} must be an integer")
+        if number < 0:
+            raise ValueError(f"{field_name} cannot be negative")
+        return number
+
+    @staticmethod
     def _parse_date(date_input):
         """
         Parse date input and return a datetime object.
@@ -46,6 +66,10 @@ class Item:
         """
         # Parse and validate expiry date
         parsed_expiry = Item._parse_date(expiry_date)
+        selling_price = Item._parse_number(selling_price, 'selling_price')
+        base_price = Item._parse_number(base_price, 'base_price')
+        quantity = Item._parse_number(quantity, 'quantity')
+        stock_quantity = Item._parse_int(stock_quantity, 'stock_quantity')
         
         # Check if expiry date is in the past
         is_expired = parsed_expiry < datetime.utcnow()

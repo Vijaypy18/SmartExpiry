@@ -63,7 +63,7 @@ def create_restaurant():
 def get_all_stores():
     try:
         if request.method == 'GET':
-            stores = Store.fetch_all()
+            stores = Store.fetch_all(verified_only=True)
             return jsonify({'stores': [_serialize_store(s) for s in stores]}), 200
         else:
             return jsonify({'error': 'Method not allowed'}), 405
@@ -78,10 +78,7 @@ def get_store_details(store_id):
             store = Store.find_by_id(ObjectId(store_id))
             if not store:
                 return jsonify({'message': 'Store not found'}), 404
-            store['_id'] = str(store['_id'])
-            store.pop('owner_ids', None)
-            print(store)
-            return jsonify({'store': store}), 200
+            return jsonify({'store': _serialize_store(store)}), 200
         else:
             return jsonify({'error': 'Method not allowed'}), 405
     except Exception as e:
@@ -94,7 +91,7 @@ def get_stores_by_owner():
         if request.method == 'POST':
             owner_id = get_jwt_identity()
             stores = Store.find_by_owner(ObjectId(owner_id))
-            return jsonify({'stores': stores}), 200
+            return jsonify({'stores': [_serialize_store(s) for s in stores]}), 200
         else:
             return jsonify({'error': 'Method not allowed'}), 405
     except Exception as e:
@@ -129,7 +126,8 @@ def _serialize_store(store):
     store['_id'] = str(store['_id'])
     store.pop('owner_ids', None)
     for doc in store.get('documents', []):
-        doc['_id'] = str(doc['_id'])
+        if doc.get('_id'):
+            doc['_id'] = str(doc['_id'])
         if doc.get('verifier_id'):
             doc['verifier_id'] = str(doc['verifier_id'])
         if hasattr(doc.get('uploaded_at'), 'isoformat'):
@@ -137,6 +135,8 @@ def _serialize_store(store):
         # Support both 'url' and 'link' for backward compatibility
         if 'link' not in doc and doc.get('url'):
             doc['link'] = doc['url']
+    if store.get('verified_by'):
+        store['verified_by'] = str(store['verified_by'])
     if store.get('location') and store['location'].get('coordinates'):
         store['location'] = {
             'type': store['location'].get('type', 'Point'),

@@ -5,6 +5,9 @@ Import `engine` wherever you need a PG connection.
 import os
 from sqlalchemy import create_engine
 
+from dotenv import load_dotenv
+load_dotenv()
+
 DATABASE_URL = os.environ.get(
     'DATABASE_URL',
     'postgresql://postgres:password@localhost:5432/food_waste_db_for_ml'

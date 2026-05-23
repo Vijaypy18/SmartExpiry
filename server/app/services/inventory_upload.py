@@ -15,6 +15,9 @@ from datetime import date, datetime
 from sqlalchemy import create_engine, text
 from uuid import uuid4
 
+from dotenv import load_dotenv
+load_dotenv()
+
 DATABASE_URL = os.environ.get(
     'DATABASE_URL',
     'postgresql://postgres:password@localhost:5432/food_waste_db_for_ml'

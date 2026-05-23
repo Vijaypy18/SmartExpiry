@@ -16,6 +16,9 @@ from datetime import datetime, timezone
 from bson import ObjectId
 from pymongo import MongoClient
 
+from dotenv import load_dotenv
+load_dotenv()
+
 MONGO_URI = os.environ.get('MONGO_URI', 'mongodb://localhost:27017/food_waste_db_latest')
 MONGO_DB_NAME  = os.environ.get('MONGO_DB_NAME',  'food_waste_db_latest')
 

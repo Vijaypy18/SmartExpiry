@@ -17,6 +17,9 @@ import numpy as np
 import pandas as pd
 from sqlalchemy import text
 
+from dotenv import load_dotenv
+load_dotenv()
+
 warnings.filterwarnings("ignore")
 
 # ── engine: use the shared Flask app engine when running inside Flask,

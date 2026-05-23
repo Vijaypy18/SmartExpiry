@@ -10,7 +10,11 @@ def create_app():
 
     init_db(app)
 
-    CORS(app, supports_credentials=True)
+    CORS(app, resources={r"/api/*": {"origins": [
+        "FRONTEND_URL",
+        "http://localhost:5173",
+        "http://localhost:3000",
+    ]}})
     jwt = JWTManager(app)
 
     from app.api.auth_routes import auth_bp
